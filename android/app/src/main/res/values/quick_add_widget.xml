@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_add_widget_title">Quick Add</string>
+    <string name="quick_add_widget_description">Open Apsara Wallet to add an expense or income.</string>
+    <string name="quick_add_widget_expense">Expense</string>
+    <string name="quick_add_widget_income">Income</string>
+    <string name="quick_add_widget_add_expense">Add expense</string>
+    <string name="quick_add_widget_add_income">Add income</string>
+</resources>

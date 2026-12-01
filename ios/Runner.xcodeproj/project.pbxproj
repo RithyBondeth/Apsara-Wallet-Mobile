@@ -10,7 +10,9 @@
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		3C2F73AB135A73D05F1FCC56 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 82F0A49713595A61D28A3C1B /* Localizable.strings */; };
 		43806D8BE4645351A5B26D6E /* OcrPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 833B621F0300895B9C1F2C94 /* OcrPlugin.swift */; };
+		63FB53CEA70179A5878ADE0A /* QuickAddWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 57852BE5CDDC69C67857F624 /* QuickAddWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -19,10 +21,22 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		7A1E5F302D8B4C3E00A1B2C3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7A1E5F312D8B4C3E00A1B2C3 /* InfoPlist.strings */; };
 		9BFB60731B650AEDC190FD89 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0F65508A64959EC49E37E010 /* Pods_Runner.framework */; };
+		9EA49DCDDF57CC840CE27D3E /* QuickAddWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E5B4566AD1ADC32C4A3D83 /* QuickAddWidget.swift */; };
 		BDFEBB74C91065F23057E40E /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 32C4873B500A44A082D1A688 /* Pods_RunnerTests.framework */; };
+		F848B820A3136E897D38CD15 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6D9BB719A1B820D8FDA05E40 /* Assets.xcassets */; };
+		A1842CEF0E5B41D883B4E198 /* Ubuntu-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1842CEF0E5B41D883B4E197 /* Ubuntu-Medium.ttf */; };
+		A1842CEF0E5B41D883B4E200 /* QuickAddSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1842CEF0E5B41D883B4E199 /* QuickAddSnapshot.swift */; };
+		A1842CEF0E5B41D883B4E201 /* QuickAddSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1842CEF0E5B41D883B4E199 /* QuickAddSnapshot.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		03F5D16A56168A31A8D10A6E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2FF40C4E177139ED9286FDFF;
+			remoteInfo = QuickAddWidget;
+		};
 		331C8085294A63A400263BE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
@@ -43,6 +57,17 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F7BF98839FBCBD8AF850C64F /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				63FB53CEA70179A5878ADE0A /* QuickAddWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -55,8 +80,11 @@
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		4ABB9E96829A8E98422467CA /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		57852BE5CDDC69C67857F624 /* QuickAddWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QuickAddWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6D9BB719A1B820D8FDA05E40 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		77E5B4566AD1ADC32C4A3D83 /* QuickAddWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickAddWidget.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -74,10 +102,24 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7A1E5F2C2D8B4C3E00A1B2C3 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		A93BFD4B85871A5E0E9EB4BA /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		A1842CEF0E5B41D883B4E197 /* Ubuntu-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "Ubuntu-Medium.ttf"; path = "../assets/google_fonts/Ubuntu-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		A1842CEF0E5B41D883B4E199 /* QuickAddSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickAddSnapshot.swift; sourceTree = "<group>"; };
+		A1842CEF0E5B41D883B4E202 /* QuickAddWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickAddWidget.entitlements; sourceTree = "<group>"; };
+		CD42587F74E5304E71ED570F /* QuickAddWidget.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = QuickAddWidget.xcconfig; sourceTree = "<group>"; };
+		D4B69B5B04BF4F378C8345B8 /* km */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = km; path = km.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DF44CFF5EF3566C0A79CE7D5 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F9ECACFF37F888771DB25B84 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		FF1FFBD6DFB0A8B044ACF7B4 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5F4031FD1B9A79BCAEF76336 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -106,6 +148,22 @@
 			path = RunnerTests;
 			sourceTree = "<group>";
 		};
+		726C04BE5B248572215139BC /* QuickAddWidget */ = {
+			isa = PBXGroup;
+			children = (
+				CD42587F74E5304E71ED570F /* QuickAddWidget.xcconfig */,
+				FF1FFBD6DFB0A8B044ACF7B4 /* Info.plist */,
+				77E5B4566AD1ADC32C4A3D83 /* QuickAddWidget.swift */,
+				A1842CEF0E5B41D883B4E199 /* QuickAddSnapshot.swift */,
+				A1842CEF0E5B41D883B4E202 /* QuickAddWidget.entitlements */,
+				6D9BB719A1B820D8FDA05E40 /* Assets.xcassets */,
+				A1842CEF0E5B41D883B4E197 /* Ubuntu-Medium.ttf */,
+				82F0A49713595A61D28A3C1B /* Localizable.strings */,
+			);
+			name = QuickAddWidget;
+			path = QuickAddWidget;
+			sourceTree = "<group>";
+		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
@@ -127,6 +185,7 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				CC2CBD01910F99E766C21BCA /* Pods */,
 				F1BC0975F1EDAFA7433BBA6E /* Frameworks */,
+				726C04BE5B248572215139BC /* QuickAddWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -135,6 +194,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				57852BE5CDDC69C67857F624 /* QuickAddWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -184,6 +244,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		2FF40C4E177139ED9286FDFF /* QuickAddWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9F00FB4BB1DE9348D77AA556 /* Build configuration list for PBXNativeTarget "QuickAddWidget" */;
+			buildPhases = (
+				4A9784A2CFE11C3A0CC19757 /* Sources */,
+				5F4031FD1B9A79BCAEF76336 /* Frameworks */,
+				7AE6D033F9C0E73F912AF74A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuickAddWidget;
+			productName = QuickAddWidget;
+			productReference = 57852BE5CDDC69C67857F624 /* QuickAddWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		331C8080294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -213,11 +290,13 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				F7BF98839FBCBD8AF850C64F /* Embed App Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0470688F16D2F706DAEAFEE5 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -266,6 +345,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				2FF40C4E177139ED9286FDFF /* QuickAddWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -275,6 +355,16 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7AE6D033F9C0E73F912AF74A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F848B820A3136E897D38CD15 /* Assets.xcassets in Resources */,
+				A1842CEF0E5B41D883B4E198 /* Ubuntu-Medium.ttf in Resources */,
+				3C2F73AB135A73D05F1FCC56 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -379,11 +469,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4A9784A2CFE11C3A0CC19757 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA49DCDDF57CC840CE27D3E /* QuickAddWidget.swift in Sources */,
+				A1842CEF0E5B41D883B4E200 /* QuickAddSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				A1842CEF0E5B41D883B4E201 /* QuickAddSnapshot.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				43806D8BE4645351A5B26D6E /* OcrPlugin.swift in Sources */,
@@ -393,6 +493,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		0470688F16D2F706DAEAFEE5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = QuickAddWidget;
+			target = 2FF40C4E177139ED9286FDFF /* QuickAddWidget */;
+			targetProxy = 03F5D16A56168A31A8D10A6E /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
@@ -401,6 +507,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		82F0A49713595A61D28A3C1B /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				DF44CFF5EF3566C0A79CE7D5 /* en */,
+				D4B69B5B04BF4F378C8345B8 /* km */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -553,6 +668,26 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		51C86E8FF1670A4581449A3C /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CD42587F74E5304E71ED570F /* QuickAddWidget.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TZJ89JFA9X;
+				SDKROOT = iphoneos;
+			};
+			name = Profile;
+		};
+		5E88B4E75C33D3AFC47C5BF1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CD42587F74E5304E71ED570F /* QuickAddWidget.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TZJ89JFA9X;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -712,6 +847,16 @@
 			};
 			name = Release;
 		};
+		C61EC7FAFFFC7791DB25589F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = CD42587F74E5304E71ED570F /* QuickAddWidget.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = TZJ89JFA9X;
+				SDKROOT = iphoneos;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -741,6 +886,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9F00FB4BB1DE9348D77AA556 /* Build configuration list for PBXNativeTarget "QuickAddWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C61EC7FAFFFC7791DB25589F /* Release */,
+				5E88B4E75C33D3AFC47C5BF1 /* Debug */,
+				51C86E8FF1670A4581449A3C /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

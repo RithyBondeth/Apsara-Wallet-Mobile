@@ -41,6 +41,23 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "apsara/home_widget")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "requestPin" -> result.success(QuickAddWidgetProvider.requestPin(this))
+                    "updateDisplay" -> {
+                        val saved = QuickAddWidgetProvider.updateDisplay(
+                            this,
+                            call.argument<String>("label"),
+                            call.argument<String>("amount"),
+                            call.argument<Number>("expiresAt")?.toLong()
+                        )
+                        if (saved) result.success(null)
+                        else result.error("widget_storage", "Unable to update the Home Screen widget.", null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "apsara/ocr")
             .setMethodCallHandler { call, result ->
                 if (call.method != "scanImage") {

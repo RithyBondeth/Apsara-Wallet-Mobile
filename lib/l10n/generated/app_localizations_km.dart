@@ -1463,6 +1463,47 @@ class AppLocalizationsKm extends AppLocalizations {
   String get settingsPrimaryCurrency => 'រូបិយប័ណ្ណចម្បង';
 
   @override
+  String get settingsAddWidget => 'បន្ថែមវីជិត';
+
+  @override
+  String get settingsWidgetAmount => 'ចំនួនទឹកប្រាក់លើវីជិត';
+
+  @override
+  String get settingsWidgetAmountHint =>
+      'អ្នកដែលអាចមើលឃើញអេក្រង់ដើមរបស់អ្នក អាចឃើញចំនួនទឹកប្រាក់ដែលអ្នកជ្រើសរើស។';
+
+  @override
+  String get settingsWidgetNoAmount => 'លាក់ចំនួនទឹកប្រាក់';
+
+  @override
+  String get settingsWidgetWalletBalance => 'សមតុល្យកាបូបមួយ';
+
+  @override
+  String get settingsWidgetMonthlySpending => 'ចំណាយក្នុងខែនេះ';
+
+  @override
+  String get settingsWidgetChooseWallet => 'ជ្រើសរើសកាបូប';
+
+  @override
+  String get settingsWidgetNoWallets => 'បន្ថែមកាបូបដើម្បីបង្ហាញសមតុល្យរបស់វា។';
+
+  @override
+  String get settingsWidgetWalletsUnavailable =>
+      'មិនអាចបង្ហាញកាបូបបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។';
+
+  @override
+  String get settingsWidgetSaveFailed =>
+      'មិនអាចរក្សាទុកចំនួនទឹកប្រាក់លើវីជិតបានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get settingsAddWidgetAndroid =>
+      'ចុចឱ្យជាប់លើកន្លែងទំនេរនៅអេក្រង់ដើម។ ចុច Widgets ស្វែងរក Apsara Wallet រួចអូសវីជិតទៅអេក្រង់ដើម។';
+
+  @override
+  String get settingsAddWidgetIos =>
+      'ចុចឱ្យជាប់លើកន្លែងទំនេរនៅអេក្រង់ដើម។ ចុច + ឬជ្រើស Edit រួចចុច Add Widget។ ស្វែងរក Apsara Wallet ជ្រើសទំហំ រួចចុច Add Widget។';
+
+  @override
   String get settingsCurrencyKhr => 'KHR — រៀលកម្ពុជា';
 
   @override
