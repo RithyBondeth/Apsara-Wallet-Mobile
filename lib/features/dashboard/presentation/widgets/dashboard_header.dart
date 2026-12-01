@@ -47,8 +47,6 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.of(context).padding.top;
-
     return Container(
       decoration: const BoxDecoration(
         gradient: AppGradients.emerald,
@@ -68,7 +66,7 @@ class DashboardHeader extends StatelessWidget {
         children: [
           // --- Drifting apsara brand mark (soft, top-right) ----------------
           Positioned(
-            top: topInset + 6,
+            top: 6,
             right: -14,
             child: _FloatingApsara(ambient: ambient),
           ),
@@ -76,9 +74,9 @@ class DashboardHeader extends StatelessWidget {
           Padding(
             // Extra bottom room so the USD line clears the action cards
             // that float up over the header's lower edge.
-            padding: EdgeInsets.fromLTRB(
+            padding: const EdgeInsets.fromLTRB(
               AppSpacing.xxl,
-              topInset + AppSpacing.lg,
+              AppSpacing.lg,
               AppSpacing.xxl,
               AppSpacing.huge + AppSpacing.xxl,
             ),

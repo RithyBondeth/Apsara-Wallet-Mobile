@@ -12,6 +12,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_colors.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_durations.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/notifications/data/notifications_providers.dart';
 import 'package:apsara_wallet_mobile/features/recurring/data/recurring_providers.dart';
@@ -126,7 +127,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   /// back to the email handle, then empty (header shows just the wave).
   @override
   Widget build(BuildContext context) {
-    final bottomSafe = MediaQuery.of(context).padding.bottom;
+    final topSafe = MediaQuery.viewPaddingOf(context).top;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
     // Everything on screen is derived from the live ledger + wallet totals.
     final total = ref.watch(walletsTotalProvider);
@@ -181,6 +183,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
           key: _scaffoldKey,
+          // Reserve the transparent status bar outside the scrolling body.
+          appBar: PreferredSize(
+            preferredSize: Size.zero,
+            child: ColoredBox(
+              color: AppGradients.emeraldGlow,
+              child: SizedBox(height: topSafe),
+            ),
+          ),
           drawer: const AppSideMenu(),
           // Body flows under the floating nav capsule so its blur has content.
           extendBody: true,
