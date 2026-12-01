@@ -1,27 +1,16 @@
 import 'package:auto_route/auto_route.dart';
 
+import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 
-/// A link the app knows how to open, parsed from an incoming URI.
-///
-/// Two shapes are accepted for every destination:
-///
-/// * the custom scheme the API emails today —
-///   `apsarawallet://reset-password?token=…` (the destination is the host);
-/// * the HTTPS link on the marketing domain — `https://wallet.apsara.social/
-///   reset-password?token=…` (the destination is the path). Opens here
-///   directly once Universal Links / App Links are verified; otherwise the
-///   web page offers the custom-scheme link as a fallback.
-///
-/// Anything else parses to `null` and is ignored, so a stray or malformed
-/// link can never navigate somewhere unexpected.
+/// The password-reset email supports the custom scheme and marketing domain.
+/// Home Screen widgets use `apsarawallet://add-transaction/expense` or `/income`.
 sealed class AppDeepLink {
   const AppDeepLink();
 
   static const String scheme = 'apsarawallet';
   static const String webHost = 'wallet.apsara.social';
 
-  /// The route this link opens; pushed on top of wherever the app is.
   PageRouteInfo get route;
 
   static AppDeepLink? parse(Uri uri) {
@@ -30,6 +19,18 @@ sealed class AppDeepLink {
       case 'reset-password':
         final token = uri.queryParameters['token']?.trim() ?? '';
         return token.isEmpty ? null : ResetPasswordDeepLink(token);
+      case 'add-transaction':
+        if (uri.scheme != scheme ||
+            uri.authority != 'add-transaction' ||
+            uri.hasQuery ||
+            uri.hasFragment) {
+          return null;
+        }
+        return switch (uri.path) {
+          '/expense' => const AddTransactionDeepLink(ETransactionType.expense),
+          '/income' => const AddTransactionDeepLink(ETransactionType.income),
+          _ => null,
+        };
       default:
         return null;
     }
@@ -49,6 +50,15 @@ sealed class AppDeepLink {
     }
     return null;
   }
+}
+
+final class AddTransactionDeepLink extends AppDeepLink {
+  const AddTransactionDeepLink(this.type);
+
+  final ETransactionType type;
+
+  @override
+  AddTransactionRoute get route => AddTransactionRoute(initialType: type);
 }
 
 /// `…/reset-password?token=<token>` — from the password-reset email.

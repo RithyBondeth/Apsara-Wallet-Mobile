@@ -35,7 +35,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep links: apsarawallet://… (the password-reset email). Handled
+            <!-- Deep links: apsarawallet://… (password reset and Quick Add). Handled
                  in Dart by app_links, so Flutter's own deep-link routing is
                  switched off below to avoid double handling. -->
             <intent-filter>
@@ -60,6 +60,18 @@
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
         </activity>
+        <receiver
+            android:name=".QuickAddWidgetProvider"
+            android:exported="false"
+            android:label="@string/quick_add_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget_info"/>
+        </receiver>
         <activity
             android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
             android:exported="true"

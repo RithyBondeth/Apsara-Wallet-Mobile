@@ -2726,6 +2726,78 @@ abstract class AppLocalizations {
   /// **'Primary Currency'**
   String get settingsPrimaryCurrency;
 
+  /// No description provided for @settingsAddWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get settingsAddWidget;
+
+  /// No description provided for @settingsWidgetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget amount'**
+  String get settingsWidgetAmount;
+
+  /// No description provided for @settingsWidgetAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can see your Home Screen can see the amount you choose.'**
+  String get settingsWidgetAmountHint;
+
+  /// No description provided for @settingsWidgetNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get settingsWidgetNoAmount;
+
+  /// No description provided for @settingsWidgetWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'One wallet’s balance'**
+  String get settingsWidgetWalletBalance;
+
+  /// No description provided for @settingsWidgetMonthlySpending.
+  ///
+  /// In en, this message translates to:
+  /// **'This month’s spending'**
+  String get settingsWidgetMonthlySpending;
+
+  /// No description provided for @settingsWidgetChooseWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a wallet'**
+  String get settingsWidgetChooseWallet;
+
+  /// No description provided for @settingsWidgetNoWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a wallet to display its balance.'**
+  String get settingsWidgetNoWallets;
+
+  /// No description provided for @settingsWidgetWalletsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets are unavailable. Try again later.'**
+  String get settingsWidgetWalletsUnavailable;
+
+  /// No description provided for @settingsWidgetSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the widget amount. Try again.'**
+  String get settingsWidgetSaveFailed;
+
+  /// No description provided for @settingsAddWidgetAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an empty spot on your Home screen. Tap Widgets, find Apsara Wallet, and drag the widget to your Home screen.'**
+  String get settingsAddWidgetAndroid;
+
+  /// No description provided for @settingsAddWidgetIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an empty spot on your Home Screen. Tap + or choose Edit, then Add Widget. Search for Apsara Wallet, pick a size, and tap Add Widget.'**
+  String get settingsAddWidgetIos;
+
   /// No description provided for @settingsCurrencyKhr.
   ///
   /// In en, this message translates to:

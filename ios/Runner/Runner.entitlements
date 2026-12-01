@@ -10,5 +10,9 @@
 		<string>applinks:wallet.apsara.social</string>
 		<string>webcredentials:wallet.apsara.social</string>
 	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.apsarawallet.app.widgets</string>
+	</array>
 </dict>
 </plist>
