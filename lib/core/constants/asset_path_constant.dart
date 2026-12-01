@@ -19,6 +19,10 @@ class AssetPathConstant {
   static const String transactionBackground =
       'assets/backgrounds/transaction-bg.webp';
   static const String walletBackground = 'assets/backgrounds/wallet-bg.webp';
+  static const String angkorSunset = 'assets/backgrounds/angkor-sunset.jpg';
+  static const String khmerLotusRelief =
+      'assets/backgrounds/khmer-lotus-relief.jpg';
+  static const String khmerHolSilk = 'assets/backgrounds/khmer-hol-silk.jpg';
 
   // Onboarding tour pages (1: temple scene, 2: cream lotus, 3: dark emerald)
   static const String onBoarding1 =

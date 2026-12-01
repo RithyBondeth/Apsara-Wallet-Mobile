@@ -12,7 +12,6 @@ import 'package:apsara_wallet_mobile/core/themes/app_colors.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_durations.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
-import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/notifications/data/notifications_providers.dart';
 import 'package:apsara_wallet_mobile/features/recurring/data/recurring_providers.dart';
@@ -25,6 +24,7 @@ import 'package:apsara_wallet_mobile/features/dashboard/presentation/widgets/mon
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/widgets/quick_actions_row.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/widgets/recent_transactions_section.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/empty_state.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/offline_banner.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
@@ -32,9 +32,7 @@ import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_bottom_bar.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_side_menu.dart';
 
-/// The home dashboard: emerald hero balance, quick actions, this-month
-/// overview and recent activity, all derived from the live wallets and
-/// ledger providers.
+/// Balance, quick actions, this month's overview, and recent activity.
 @RoutePage()
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -44,15 +42,12 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   /// When the Android back button was last pressed on this root screen.
   DateTime? _lastBack;
 
   /// One-shot entrance cascade.
   late final AnimationController _intro;
-
-  /// Endless ambient loop: aurora-style breathing behind the brand mark.
-  late final AnimationController _ambient;
 
   /// Entrance easing for the budget bar (0→1); multiplied by the live fraction
   /// at paint so the bar fills to this month's real spend.
@@ -71,10 +66,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..forward();
-    _ambient = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 9000),
-    )..repeat();
     _budget = CurvedAnimation(
       parent: _intro,
       curve: const Interval(0.35, 0.9, curve: AppCurves.decelerate),
@@ -84,7 +75,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   @override
   void dispose() {
     _intro.dispose();
-    _ambient.dispose();
     super.dispose();
   }
 
@@ -187,7 +177,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
           appBar: PreferredSize(
             preferredSize: Size.zero,
             child: ColoredBox(
-              color: AppGradients.emeraldGlow,
+              color: KhmerArtworkSurface.backgroundColor,
               child: SizedBox(height: topSafe),
             ),
           ),
@@ -234,7 +224,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                             offset: const Offset(0, 14),
                             child: DashboardHeader(
                               data: data,
-                              ambient: _ambient,
                               balanceHidden: _balanceHidden,
                               onToggleBalance: () => setState(
                                 () => _balanceHidden = !_balanceHidden,

@@ -72,7 +72,7 @@ void main() {
     await tester.pump();
     await _precache(tester, const [
       AssetPathConstant.dashboardBackground,
-      AssetPathConstant.logo,
+      AssetPathConstant.angkorSunset,
     ]);
     await tester.pump(const Duration(milliseconds: 1600));
 
@@ -99,7 +99,7 @@ void main() {
     await tester.pump();
     await _precache(tester, const [
       AssetPathConstant.dashboardBackground,
-      AssetPathConstant.logo,
+      AssetPathConstant.angkorSunset,
     ]);
     await tester.pump(const Duration(milliseconds: 1600));
     await expectLater(

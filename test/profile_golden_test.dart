@@ -12,6 +12,9 @@ import 'package:apsara_wallet_mobile/features/profile/presentation/screens/profi
 import 'package:apsara_wallet_mobile/features/profile/presentation/screens/settings_screen.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+
+import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 
 Widget _wrap(Widget child, {List<Override> overrides = const []}) {
@@ -50,6 +53,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     await tester.pumpWidget(_wrap(const ProfileScreen()));
     await tester.pump(const Duration(milliseconds: 1400));
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(ProfileScreen),
       matchesGoldenFile('goldens/profile_settled.png'),
@@ -60,6 +64,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 1100));
     await tester.pumpWidget(_wrap(const SettingsScreen()));
     await tester.pump(const Duration(milliseconds: 1300));
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(SettingsScreen),
       matchesGoldenFile('goldens/settings_settled.png'),
