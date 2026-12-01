@@ -207,8 +207,8 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen>
                                   child: WalletCard(
                                     wallet: wallets[i],
                                     balanceHidden: _balanceHidden,
-                                    balanceKhr: balances[wallets[i].name]?.khr,
-                                    balanceUsd: balances[wallets[i].name]?.usd,
+                                    balanceKhr: balances[wallets[i].id]?.khr,
+                                    balanceUsd: balances[wallets[i].id]?.usd,
                                     onTap: () => context.router.push(
                                       WalletDetailRoute(index: i),
                                     ),

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Blocks the app's inner (post-login) routes unless a session is active.
 ///
 /// Combined with the router's `reevaluateListenable`, a session that expires
-/// mid-use re-runs this guard and bounces the user back to login.
+/// mid-use re-runs this guard and returns the user to the account choices.
 class AuthGuard extends AutoRouteGuard {
   AuthGuard(this.ref);
 
@@ -26,8 +26,7 @@ class AuthGuard extends AutoRouteGuard {
     if (isAuthenticated) {
       resolver.next(true);
     } else {
-      // Send them to login, then discard this pending (guarded) route.
-      resolver.redirectUntil(const LoginRoute());
+      resolver.redirectUntil(const WelcomeRoute());
     }
   }
 }

@@ -73,13 +73,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
   bool _validate() {
     final l10n = context.l10n;
     final email = _email.text.trim();
+    final user = ref.read(authControllerProvider).user;
     final phone = _phone.text.trim();
     final phoneDigits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     setState(() {
       _nameError = _name.text.trim().isEmpty
           ? l10n.editProfileNameRequired
           : null;
-      _emailError = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
+      _emailError = user?.isLocal == true || user?.socialProvider != null
+          ? null
+          : RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
           ? null
           : l10n.editProfileEmailInvalid;
       // Phone is optional; validate only when provided.
@@ -142,6 +145,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final user = ref.watch(authControllerProvider).user;
     final bottomSafe = MediaQuery.of(context).padding.bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -204,24 +208,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    FadeSlideIn(
-                      controller: _intro,
-                      start: 0.34,
-                      end: 0.8,
-                      child: AppTextField(
-                        label: l10n.editProfileEmailLabel,
-                        controller: _email,
-                        prefixIcon: LucideIcons.mail,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        errorText: _emailError,
-                        onChanged: (_) {
-                          if (_emailError != null) {
-                            setState(() => _emailError = null);
-                          }
-                        },
+                    if (user?.isLocal != true && user?.socialProvider == null)
+                      FadeSlideIn(
+                        controller: _intro,
+                        start: 0.34,
+                        end: 0.8,
+                        child: AppTextField(
+                          label: l10n.editProfileEmailLabel,
+                          controller: _email,
+                          prefixIcon: LucideIcons.mail,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          errorText: _emailError,
+                          onChanged: (_) {
+                            if (_emailError != null) {
+                              setState(() => _emailError = null);
+                            }
+                          },
+                        ),
                       ),
-                    ),
                     const SizedBox(height: AppSpacing.xl),
                     FadeSlideIn(
                       controller: _intro,

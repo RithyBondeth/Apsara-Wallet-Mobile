@@ -93,8 +93,12 @@ class _FixedAuthController extends StateNotifier<AuthState>
   @override
   Future<void> restore() async {}
   @override
+  Future<bool> useOnThisDevice({required String name}) async => true;
+  @override
   Future<bool> login({required String email, required String password}) async =>
       true;
+  @override
+  Future<bool> loginWithProvider(SocialProvider provider) async => true;
   @override
   Future<bool> register({
     required String email,
@@ -108,6 +112,8 @@ class _FixedAuthController extends StateNotifier<AuthState>
   Future<void> logout() async {}
   @override
   Future<bool> deleteAccount(String password) async => true;
+  @override
+  Future<bool> deleteSocialAccount(SocialProvider provider) async => true;
   @override
   void onSessionExpired([String? message]) {}
   @override

@@ -78,10 +78,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   TxCategory? _incomeCategory;
 
   /// The chosen wallet (null until one is picked or defaulted from the API
-  /// list). [_initialWalletName] carries an edit-mode selection until the
+  /// list). [_initialWalletId] carries an edit-mode selection until the
   /// wallet list has loaded and it can be resolved.
   Wallet? _wallet;
-  String? _initialWalletName;
+  String? _initialWalletId;
   bool _saving = false;
 
   /// The id being edited, or null when creating a new transaction. Reusing it
@@ -115,7 +115,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
       _expenseCategory = record.category;
     }
     // Resolve against the live wallet list once it's loaded (see build()).
-    _initialWalletName = record.walletName;
+    _initialWalletId = record.walletId;
   }
 
   /// Picks the wallet to show: the explicit choice, else the edit-mode
@@ -123,12 +123,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   Wallet? _resolveWallet(List<Wallet> wallets) {
     if (wallets.isEmpty) return null;
     if (_wallet != null) {
-      final match = wallets.where((w) => w.name == _wallet!.name);
-      if (match.isNotEmpty) return match.first;
+      final match = wallets.where((w) => w.id == _wallet!.id);
+      return match.isNotEmpty ? match.first : null;
     }
-    if (_initialWalletName != null) {
-      final match = wallets.where((w) => w.name == _initialWalletName);
-      if (match.isNotEmpty) return match.first;
+    if (_initialWalletId != null) {
+      final match = wallets.where((w) => w.id == _initialWalletId);
+      return match.isNotEmpty ? match.first : null;
     }
     return wallets.first;
   }
@@ -252,6 +252,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
       title: title,
       category: category,
       walletName: wallet.name,
+      walletId: wallet.id,
       date: _dateTime,
       amountKhr: amountKhr,
       type: _type,

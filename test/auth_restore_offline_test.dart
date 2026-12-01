@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -66,6 +67,7 @@ String _jwt({required Duration expiresIn}) {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   late TokenStorage storage;
 
   Future<AuthRepository> repoWith(int? refreshStatus) async {

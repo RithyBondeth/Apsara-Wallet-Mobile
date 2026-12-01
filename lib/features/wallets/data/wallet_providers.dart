@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
@@ -16,18 +17,20 @@ class WalletsNotifier extends AsyncNotifier<List<Wallet>> {
 
   @override
   Future<List<Wallet>> build() async {
-    final cache = ref.read(jsonCacheProvider);
+    watchAccountData(ref, () => state = const AsyncData([]));
+    final markOffline = deferredOfflineMarker(ref, 'wallets');
+    final cache = ref.watch(jsonCacheProvider);
     try {
       final raw = await _api.fetchRaw();
       await cache.writeList(StorageKeys.cachedWallets, raw);
-      _mark(stale: false);
+      markOffline(false);
       return _parse(raw);
     } catch (e) {
       // Network down — serve the last good snapshot if we have one, so the
       // screen stays useful offline. No snapshot → surface the error (retry).
       final cached = await cache.readList(StorageKeys.cachedWallets);
       if (cached != null) {
-        _mark(stale: true);
+        markOffline(true);
         return _parse(cached);
       }
       rethrow;
@@ -37,14 +40,6 @@ class WalletsNotifier extends AsyncNotifier<List<Wallet>> {
   List<Wallet> _parse(List<dynamic> raw) => raw
       .map((e) => ApiWallet.fromJson(e as Map<String, dynamic>).toWallet())
       .toList();
-
-  // Deferred so we never modify another provider during this one's build.
-  void _mark({required bool stale}) {
-    Future.microtask(() {
-      final notifier = ref.read(offlineSourcesProvider.notifier);
-      stale ? notifier.markStale('wallets') : notifier.markFresh('wallets');
-    });
-  }
 
   Future<void> add(Wallet wallet) async {
     final ok = await _api.create(wallet);
@@ -90,8 +85,8 @@ class WalletsNotifier extends AsyncNotifier<List<Wallet>> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    ref.invalidateSelf();
+    await future;
   }
 }
 
@@ -110,7 +105,7 @@ double _khrToUsd(Ref ref, int khr) {
   return khr / rate;
 }
 
-/// Per-wallet balance keyed by name — riel straight from the backend wallet
+/// Per-wallet balance keyed by UUID — riel straight from the backend wallet
 /// record (the server owns that figure), USD derived at the live FX rate.
 final walletBalancesProvider = Provider<Map<String, ({int khr, double usd})>>((
   ref,
@@ -118,7 +113,8 @@ final walletBalancesProvider = Provider<Map<String, ({int khr, double usd})>>((
   final wallets = ref.watch(walletsProvider).valueOrNull ?? const [];
   return {
     for (final w in wallets)
-      w.name: (khr: w.balanceKhr, usd: _khrToUsd(ref, w.balanceKhr)),
+      if (w.id != null)
+        w.id!: (khr: w.balanceKhr, usd: _khrToUsd(ref, w.balanceKhr)),
   };
 });
 

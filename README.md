@@ -47,10 +47,12 @@ flutter run --dart-define=ENV=prod        # .env.prod
 | `DEBUG_MODE` | Verbose logging |
 | `SENTRY_DSN` | Crash reporting. Empty disables Sentry entirely (dev is blank on purpose) |
 
-Feature flags live in `lib/core/constants/app_constant.dart`. Social login and
-the 2FA toggle are off because there is no backend for them yet — keep controls
-with no backend hidden rather than showing "coming soon"; store reviewers flag
-those.
+The welcome screen offers **Use on this device** and **Cloud sign-in**. The
+on-device wallet opens offline, and its data stays on the device. Cloud users
+can register or sign in with email and password. Android, iOS and macOS also
+show Google and Telegram when those providers are configured on the API.
+The app uses the system browser, and provider secrets are stored on the API.
+See the [API configuration](https://github.com/RithyBondeth/Apsara-Wallet-API/blob/develop/README.md#google-and-telegram-sign-in).
 
 ## Project layout
 
@@ -90,6 +92,64 @@ lib/
 Each feature has a `data/` layer (API clients, repositories, Riverpod
 providers) and/or `application/` (controllers), plus `presentation/`
 (`screens/`, `widgets/`). State is Riverpod; navigation is auto_route.
+
+### Device-only accounts
+
+Choose **Use on this device** on Welcome to start without registration, tokens,
+network access or a backend. The same wallets, transaction CRUD, transfers,
+category management, monthly budgets, savings goals, recurring entries and
+in-app notification inbox use a separate local ledger. Cloud sign-in remains
+available and uses a separate ledger; switching modes does not upload, merge
+or synchronize data. The local FX display uses the explicit 4,100 KHR/USD
+fallback, not a live rate. Recurring entries post when the app runs them while
+open; this does not schedule Android push notifications or background jobs.
+
+The canonical local store is an AES-256-GCM encrypted JSON document in the app
+support directory (`device-ledger.v1.enc`), with a random key in platform secure
+storage. It is permanent finance storage, independent of SharedPreferences API
+snapshots. Writes serialize, validate the entire candidate, flush a sibling file,
+and atomically rename it; no failed write is published. This single-process
+implementation suits the app's current full-ledger loading model. A future
+background writer must use the same owner/queue or migrate to a transactional
+multi-process database. Files are bounded to 25 MiB; the existing transaction
+UI loads at most 10,000 records. A larger ledger needs a paginated UI/storage
+migration before that limit is reached.
+
+Local PIN/biometric settings have a separate secure-store namespace, retained
+on sign-out and checked when reopening local mode. **Security → Delete device
+data** explicitly removes the local finances and PIN. Sign-out retains them.
+The encrypted key is independent of the PIN: the PIN is an application access
+lock, not a key derivation secret. Android OS backup and device transfer are
+excluded; use **Profile → Device backup & restore** to save portable backups
+outside the app. Uninstalling/clearing the app or losing its secure-store key
+can lose local data without an exported backup.
+
+Portable `.apsara` backups use a user-chosen passphrase (12+ characters), a fresh
+16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations, and AES-256-GCM with a
+separate authenticated format context. The passphrase and device key are never
+exported or persisted in the backup. Derivation runs on a worker isolate.
+Restore checks format, authentication, schema and foreign keys before showing
+wallet/transaction counts and confirming replacement. It preserves this
+device's profile and PIN, never imports cloud credentials, and can recover an
+unreadable local ledger from **Restore backup** on Welcome. A forgotten backup
+passphrase cannot be recovered. Welcome permits restore only; exporting an
+existing ledger requires opening the local account and its configured lock.
+
+### Account isolation
+
+`accountSessionProvider` changes before a new authenticated user is published.
+Account data providers immediately replace previous values with empty data at
+that boundary, rather than retaining another user's values during reload.
+Raw JSON snapshots are namespaced by account; budget snapshots also include
+the reporting month. Legacy unscoped snapshots are never read. Logout/deletion
+clears financial snapshots, tokens and the cloud account PIN configuration.
+The permanent local ledger and its separately scoped PIN remain intact.
+
+Token refresh is shared across simultaneous 401s. Session epochs and serialized
+secure-store writes prevent a delayed refresh from restoring a signed-out
+session or overwriting another account. Offline/5xx refresh failures preserve
+the session. Wallet identity is its backend UUID; names are display labels and
+can be duplicated safely.
 
 ### Deep links
 

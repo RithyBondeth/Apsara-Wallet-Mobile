@@ -1,12 +1,22 @@
+import '../local/local_api_client.dart';
+import '../local/local_store.dart';
+import '../providers/account_session_provider.dart';
 import 'package:apsara_wallet_mobile/core/networks/exceptions/api_exception.dart';
 import 'package:apsara_wallet_mobile/core/networks/models/api_response.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dio_client.dart';
 
-final apiClientProvider = Provider<ApiClient>((ref) {
+final cloudApiClientProvider = Provider<ApiClient>((ref) {
   final dio = ref.watch(dioProvider);
   return ApiClient(dio);
+});
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  if (ref.watch(accountSessionProvider)?.startsWith('local:') == true) {
+    return LocalApiClient(ref.watch(localStoreProvider));
+  }
+  return ref.watch(cloudApiClientProvider);
 });
 
 class ApiClient {

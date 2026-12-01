@@ -12,7 +12,7 @@ import 'support/sample_data.dart';
 /// Riel balances come straight from the (API-backed) wallet records — the
 /// server owns the figure. The USD figure is *derived* from riel at the FX
 /// rate (the record's own `balanceUsd` is never moved by the ledger, so it
-/// must not be displayed). [walletBalancesProvider] exposes them per name and
+/// must not be displayed). [walletBalancesProvider] exposes them per UUID and
 /// [walletsTotalProvider] sums across every wallet.
 void main() {
   final sample = sampleWalletsData.wallets;
@@ -36,10 +36,10 @@ void main() {
       final rate = await rateOf(container);
       final balances = container.read(walletBalancesProvider);
       for (final w in sample) {
-        expect(balances[w.name]!.khr, w.balanceKhr);
-        expect(balances[w.name]!.usd, closeTo(w.balanceKhr / rate, 1e-9));
+        expect(balances[w.id]!.khr, w.balanceKhr);
+        expect(balances[w.id]!.usd, closeTo(w.balanceKhr / rate, 1e-9));
         // Never the stored column — the ledger doesn't maintain it.
-        expect(balances[w.name]!.usd, isNot(equals(w.balanceUsd)));
+        expect(balances[w.id]!.usd, isNot(equals(w.balanceUsd)));
       }
     },
   );

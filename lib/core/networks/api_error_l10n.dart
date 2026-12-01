@@ -23,6 +23,12 @@ final Map<String, _Resolver> _known = {
   // Backend (see the API's *Exception('…') messages).
   'Invalid email or password': (l) => l.apiErrorInvalidCredentials,
   'Email already registered': (l) => l.apiErrorEmailTaken,
+  'An account already uses this email. Sign in with your original method.':
+      (l) => l.authSocialEmailTaken,
+  'Invalid or expired social sign-in': (l) => l.authSocialInvalid,
+  'Social sign-in is temporarily unavailable': (l) => l.authSocialUnavailable,
+  'Confirm deletion with the same social account': (l) =>
+      l.authSocialWrongAccount,
   'Incorrect password': (l) => l.apiErrorIncorrectPassword,
   'Incorrect current password': (l) => l.changePasswordWrongCurrent,
   'Invalid refresh token': (l) => l.authSessionExpired,

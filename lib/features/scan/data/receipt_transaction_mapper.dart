@@ -28,6 +28,7 @@ class ReceiptTransactionMapper {
     ScannedReceipt receipt, {
     required String id,
     required String walletName,
+    String? walletId,
     required DateTime date,
     required String fallbackTitle,
   }) {
@@ -37,6 +38,7 @@ class ReceiptTransactionMapper {
       title: merchant.isNotEmpty ? merchant : fallbackTitle,
       category: categoryFor(receipt.category),
       walletName: walletName,
+      walletId: walletId,
       date: date,
       amountKhr: CurrencyConverter.toKhr(receipt.total, receipt.currency),
       type: ETransactionType.expense,

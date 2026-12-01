@@ -1,8 +1,15 @@
+import '../../../core/local/local_store.dart';
+import '../../../core/local/local_ledger.dart';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:apsara_wallet_mobile/core/networks/api_client.dart';
 import 'package:apsara_wallet_mobile/core/storage/token_storage.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 
 import 'auth_models.dart';
 
@@ -18,10 +25,111 @@ class AuthException implements Exception {
 /// Talks to the backend `auth` endpoints and owns session persistence.
 /// The UI never touches tokens directly — it goes through here.
 class AuthRepository {
-  AuthRepository(this._api, this._storage);
+  AuthRepository(this._api, this._storage, {LocalStore? localStore})
+    : _local = localStore;
+
+  final LocalStore? _local;
+
+  Future<AuthUser> useOnThisDevice({required String name}) async {
+    final user = await _local!.transaction((s) {
+      final p = s['profile'] as Map<String, dynamic>;
+      if ((s['wallets'] as List).isEmpty && p['fullName'] == 'My Wallet') {
+        p['fullName'] = name;
+      }
+      return AuthUser.fromJson(p);
+    });
+    await _storage.clear();
+    await _storage.setLocalActive(true);
+    return user;
+  }
 
   final ApiClient _api;
   final TokenStorage _storage;
+
+  Future<List<SocialProvider>> enabledSocialProviders() async {
+    final res = await _api.get<Map<String, dynamic>>('/auth/social/providers');
+    final providers = res.data?['providers'];
+    return providers is List
+        ? providers
+              .map(SocialProvider.fromJson)
+              .whereType<SocialProvider>()
+              .toList()
+        : const [];
+  }
+
+  Future<AuthUser?> loginWithProvider(SocialProvider provider) async {
+    final epoch = _storage.sessionEpoch;
+    final proof = await _authorizeWithProvider(provider);
+    if (proof == null) return null;
+    if (epoch != _storage.sessionEpoch) throw AuthException('Session changed');
+    final res = await _api.post<Map<String, dynamic>>(
+      '/auth/social/complete',
+      data: proof,
+    );
+    if (!res.success || res.data == null) throw AuthException(res.message);
+    if (epoch != _storage.sessionEpoch) throw AuthException('Session changed');
+    return _persistSession(AuthTokens.fromJson(res.data!));
+  }
+
+  Future<Map<String, String>?> _authorizeWithProvider(
+    SocialProvider provider,
+  ) async {
+    final random = Random.secure();
+    final verifier = _base64Url(List.generate(32, (_) => random.nextInt(256)));
+    final challenge = _base64Url(sha256.convert(ascii.encode(verifier)).bytes);
+    final res = await _api.post<Map<String, dynamic>>(
+      '/auth/social/start',
+      data: {'provider': provider.name, 'codeChallenge': challenge},
+    );
+    if (!res.success || res.data == null) throw AuthException(res.message);
+
+    final url = Uri.tryParse(res.data?['authorizationUrl'] as String? ?? '');
+    final state = res.data?['state'];
+    final providerHost = switch (provider) {
+      SocialProvider.google => 'accounts.google.com',
+      SocialProvider.telegram => 'oauth.telegram.org',
+    };
+    if (url == null ||
+        url.scheme != 'https' ||
+        url.host != providerHost ||
+        state is! String ||
+        state.isEmpty ||
+        url.queryParameters['state'] != state) {
+      throw AuthException('Invalid or expired social sign-in');
+    }
+
+    const callbackScheme = 'apsarawallet-auth';
+    final String response;
+    try {
+      response = await FlutterWebAuth2.authenticate(
+        url: url.toString(),
+        callbackUrlScheme: callbackScheme,
+        options: const FlutterWebAuth2Options(timeout: 600),
+      );
+    } on PlatformException catch (error) {
+      if (error.code == 'CANCELED') return null;
+      throw AuthException('Social sign-in is temporarily unavailable');
+    }
+
+    final callback = Uri.tryParse(response);
+    if (callback == null ||
+        callback.scheme != callbackScheme ||
+        callback.host != 'callback' ||
+        callback.queryParameters['state'] != state) {
+      throw AuthException('Invalid or expired social sign-in');
+    }
+    if (callback.queryParameters['error'] == 'cancelled') return null;
+    final code = callback.queryParameters['code'];
+    if (code == null ||
+        code.isEmpty ||
+        callback.queryParameters.containsKey('error')) {
+      throw AuthException('Invalid or expired social sign-in');
+    }
+    return {'code': code, 'state': state, 'codeVerifier': verifier};
+  }
+
+  String _base64Url(List<int> bytes) =>
+      base64Url.encode(bytes).replaceAll('=', '');
 
   Future<AuthUser> register({
     required String email,
@@ -65,27 +173,33 @@ class AuthRepository {
   /// token-derived user in that case. This is what makes the real name show
   /// after a plain login (the token alone carries only id + email).
   Future<AuthUser?> fetchProfile() async {
+    if (await _storage.readLocalActive()) {
+      return AuthUser.fromJson(
+        (await _local!.snapshot())['profile'] as Map<String, dynamic>,
+      );
+    }
+    final epoch = _storage.sessionEpoch;
     final res = await _api.get<Map<String, dynamic>>('/auth/me');
+    if (epoch != _storage.sessionEpoch) return null;
     if (!res.success || res.data == null) return null;
     final data = res.data!;
-    final id = data['id'];
-    final email = data['email'];
-    if (id is! String || email is! String) return null;
-    final user = AuthUser(
-      id: id,
-      email: email,
-      fullName: data['fullName'] as String?,
-      phone: data['phone'] as String?,
-      createdAt: data['createdAt'] != null
-          ? DateTime.tryParse(data['createdAt'] as String)
-          : null,
-    );
-    await _storage.saveUser(jsonEncode(user.toJson()));
+    if (data['id'] is! String) return null;
+    final user = AuthUser.fromJson(data);
+    await _storage.saveUser(jsonEncode(user.toJson()), expectedEpoch: epoch);
     return user;
   }
 
   /// Updates the user's name/phone via `PATCH /auth/me` and caches the result.
   Future<AuthUser> updateProfile({String? fullName, String? phone}) async {
+    if (await _storage.readLocalActive()) {
+      return _local!.transaction((s) {
+        final p = s['profile'] as Map<String, dynamic>;
+        if (fullName != null) p['fullName'] = LocalLedger.text(fullName, 120);
+        if (phone != null) p['phone'] = phone;
+        return AuthUser.fromJson(p);
+      });
+    }
+    final epoch = _storage.sessionEpoch;
     final res = await _api.patch<Map<String, dynamic>>(
       '/auth/me',
       data: {'fullName': ?fullName, 'phone': ?phone},
@@ -93,14 +207,9 @@ class AuthRepository {
     if (!res.success || res.data == null) {
       throw AuthException(res.message);
     }
-    final data = res.data!;
-    final user = AuthUser(
-      id: data['id'] as String,
-      email: data['email'] as String,
-      fullName: data['fullName'] as String?,
-      phone: data['phone'] as String?,
-    );
-    await _storage.saveUser(jsonEncode(user.toJson()));
+    if (epoch != _storage.sessionEpoch) throw AuthException('Session changed');
+    final user = AuthUser.fromJson(res.data!);
+    await _storage.saveUser(jsonEncode(user.toJson()), expectedEpoch: epoch);
     return user;
   }
 
@@ -137,6 +246,9 @@ class AuthRepository {
     required String currentPassword,
     required String newPassword,
   }) async {
+    if (await _storage.readLocalActive()) {
+      throw AuthException('Unavailable in device mode');
+    }
     final res = await _api.post<Map<String, dynamic>>(
       '/auth/me/change-password',
       data: {'currentPassword': currentPassword, 'newPassword': newPassword},
@@ -148,6 +260,12 @@ class AuthRepository {
   /// wipes local session state. Throws [AuthException] on failure (e.g. wrong
   /// password) and leaves the session intact so the user can retry.
   Future<void> deleteAccount(String password) async {
+    if (await _storage.readLocalActive()) {
+      await _local!.reset();
+      await _storage.clearLocalLock();
+      await _storage.clear();
+      return;
+    }
     final res = await _api.delete<Map<String, dynamic>>(
       '/auth/me',
       data: {'password': password},
@@ -156,22 +274,42 @@ class AuthRepository {
     await _storage.clear();
   }
 
+  Future<bool> deleteSocialAccount(SocialProvider provider) async {
+    final epoch = _storage.sessionEpoch;
+    final proof = await _authorizeWithProvider(provider);
+    if (proof == null) return false;
+    if (epoch != _storage.sessionEpoch) throw AuthException('Session changed');
+    final res = await _api.delete<Map<String, dynamic>>(
+      '/auth/me/social',
+      data: proof,
+    );
+    if (!res.success) throw AuthException(res.message);
+    if (epoch != _storage.sessionEpoch) throw AuthException('Session changed');
+    await _storage.clear();
+    return true;
+  }
+
   /// Best-effort server-side revocation, then always clears local state so the
   /// user is signed out even if the network call fails.
   Future<void> logout() async {
     final refresh = await _storage.readRefreshToken();
+    await _storage.clear();
     if (refresh != null) {
       await _api.post<Map<String, dynamic>>(
         '/auth/logout',
         data: {'refreshToken': refresh},
       );
     }
-    await _storage.clear();
   }
 
   /// Rebuilds the session on app start. Returns the user when a usable token
   /// pair exists (refreshing a stale access token if needed), else null.
   Future<AuthUser?> restoreSession() async {
+    if (await _storage.readLocalActive()) {
+      return AuthUser.fromJson(
+        (await _local!.snapshot())['profile'] as Map<String, dynamic>,
+      );
+    }
     final access = await _storage.readAccessToken();
     final refresh = await _storage.readRefreshToken();
     if (access == null || refresh == null) return null;
@@ -200,17 +338,20 @@ class AuthRepository {
   }
 
   Future<_RefreshOutcome> _tryRefresh(String refreshToken) async {
+    final epoch = _storage.sessionEpoch;
     final res = await _api.post<Map<String, dynamic>>(
       '/auth/refresh',
       data: {'refreshToken': refreshToken},
     );
     if (res.success && res.data != null) {
       final tokens = AuthTokens.fromJson(res.data!);
-      await _storage.saveTokens(
+      final saved = await _storage.replaceTokens(
+        expectedRefreshToken: refreshToken,
+        expectedEpoch: epoch,
         accessToken: tokens.accessToken,
         refreshToken: tokens.refreshToken,
       );
-      return _Rotated(tokens);
+      return saved ? _Rotated(tokens) : const _Rejected();
     }
     // Only a 4xx is the server's verdict on the token. No status (offline,
     // timeout) or a 5xx says nothing about the token, so treat both as
@@ -224,19 +365,24 @@ class AuthRepository {
     AuthTokens tokens, {
     String? fullName,
   }) async {
+    final decoded = AuthUser.fromAccessToken(tokens.accessToken);
+    if (decoded == null || decoded.id.isEmpty) {
+      throw AuthException('Invalid session');
+    }
+    final previous = await _readCachedUser();
+    if (previous != null && previous.id != decoded.id) await _storage.clear();
+    await _storage.setLocalActive(false);
     await _storage.saveTokens(
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     );
-    var user =
-        AuthUser.fromAccessToken(tokens.accessToken) ??
-        AuthUser(id: '', email: '', fullName: fullName);
+    var user = decoded;
     if (fullName != null) {
       user = user.copyWith(fullName: fullName);
     } else {
       // Keep a previously known display name if it belongs to this account.
       final cached = await _readCachedUser();
-      if (cached != null && cached.email == user.email) {
+      if (cached != null && cached.id == user.id) {
         user = user.copyWith(fullName: cached.fullName);
       }
     }
@@ -249,12 +395,7 @@ class AuthRepository {
   Future<AuthUser> _cachedOrDecodedUser(String accessToken) async {
     final decoded = AuthUser.fromAccessToken(accessToken);
     final cached = await _readCachedUser();
-    if (decoded != null &&
-        cached != null &&
-        cached.email == decoded.email &&
-        cached.fullName != null) {
-      return decoded.copyWith(fullName: cached.fullName);
-    }
+    if (decoded != null && cached?.id == decoded.id) return cached!;
     return decoded ?? cached ?? const AuthUser(id: '', email: '');
   }
 
@@ -271,10 +412,24 @@ class AuthRepository {
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
-    ref.watch(apiClientProvider),
+    ref.watch(cloudApiClientProvider),
     ref.watch(tokenStorageProvider),
+    localStore: ref.watch(localStoreProvider),
   );
 });
+
+final enabledSocialProvidersProvider =
+    FutureProvider.autoDispose<List<SocialProvider>>((ref) {
+      if (kIsWeb ||
+          !const {
+            TargetPlatform.android,
+            TargetPlatform.iOS,
+            TargetPlatform.macOS,
+          }.contains(defaultTargetPlatform)) {
+        return const [];
+      }
+      return ref.watch(authRepositoryProvider).enabledSocialProviders();
+    });
 
 /// What came back from trying to rotate the refresh token at boot.
 sealed class _RefreshOutcome {

@@ -1,5 +1,16 @@
 import 'dart:convert';
 
+enum SocialProvider {
+  google,
+  telegram;
+
+  static SocialProvider? fromJson(Object? value) => switch (value) {
+    'google' => google,
+    'telegram' => telegram,
+    _ => null,
+  };
+}
+
 /// The JWT pair returned by every auth endpoint (`register`, `login`,
 /// `refresh`). The backend responds with exactly these two fields.
 class AuthTokens {
@@ -14,9 +25,8 @@ class AuthTokens {
   );
 }
 
-/// The signed-in identity. The backend has no `/me` endpoint yet, so `id` and
-/// `email` are decoded from the access token's payload; `fullName` is only
-/// known at register time (or from a previously cached session).
+/// Identity for a cloud session or the independent device-only ledger.
+/// Cloud profiles come from `/auth/me`; local profiles never require tokens.
 class AuthUser {
   const AuthUser({
     required this.id,
@@ -24,12 +34,16 @@ class AuthUser {
     this.fullName,
     this.phone,
     this.createdAt,
+    this.isLocal = false,
+    this.socialProvider,
   });
 
   final String id;
+  final bool isLocal;
   final String email;
   final String? fullName;
   final String? phone;
+  final SocialProvider? socialProvider;
 
   /// When the account was created (from `/auth/me`). Null when the user was
   /// only rebuilt from a token payload, which doesn't carry it.
@@ -52,11 +66,15 @@ class AuthUser {
     fullName: fullName ?? this.fullName,
     phone: phone ?? this.phone,
     createdAt: createdAt,
+    isLocal: isLocal,
+    socialProvider: socialProvider,
   );
 
   Map<String, dynamic> toJson() => {
     'id': id,
+    'isLocal': isLocal,
     'email': email,
+    if (socialProvider != null) 'socialProvider': socialProvider!.name,
     if (fullName != null) 'fullName': fullName,
     if (phone != null) 'phone': phone,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
@@ -64,7 +82,9 @@ class AuthUser {
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
     id: json['id'] as String,
-    email: json['email'] as String,
+    isLocal: json['isLocal'] as bool? ?? false,
+    email: json['email'] as String? ?? '',
+    socialProvider: SocialProvider.fromJson(json['socialProvider']),
     fullName: json['fullName'] as String?,
     phone: json['phone'] as String?,
     createdAt: json['createdAt'] != null
@@ -78,8 +98,14 @@ class AuthUser {
     final payload = decodeJwtPayload(token);
     final sub = payload?['sub'];
     final email = payload?['email'];
-    if (sub is String && email is String) {
-      return AuthUser(id: sub, email: email);
+    final provider = SocialProvider.fromJson(payload?['socialProvider']);
+    if (sub is String &&
+        (email is String || (email == null && provider != null))) {
+      return AuthUser(
+        id: sub,
+        email: email as String? ?? '',
+        socialProvider: provider,
+      );
     }
     return null;
   }

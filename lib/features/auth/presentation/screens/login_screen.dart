@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
 import 'package:apsara_wallet_mobile/core/constants/asset_path_constant.dart';
 import 'package:apsara_wallet_mobile/core/extensions/buildcontext_extension.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
@@ -15,12 +14,12 @@ import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/brand/aurora_background.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
-import 'package:apsara_wallet_mobile/shared/widgets/buttons/social_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/controls/language_switcher.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/inputs/app_text_field.dart';
-import 'package:apsara_wallet_mobile/shared/widgets/layout/or_divider.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
 import 'package:apsara_wallet_mobile/core/networks/api_error_l10n.dart';
+
+import '../widgets/cloud_provider_buttons.dart';
 
 @RoutePage()
 class LoginScreen extends ConsumerStatefulWidget {
@@ -68,6 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   }
 
   Future<void> _login() async {
+    if (ref.read(authControllerProvider).isSubmitting) return;
     final email = _identifierController.text.trim();
     final password = _passwordController.text;
 
@@ -102,9 +102,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
   }
 
-  void _socialUnavailable() =>
-      showAuthSnackBar(context, context.l10n.authSocialComingSoon);
-
   /// Shorthand: each block enters on its own slice of the cascade.
   Widget _enter(
     double start,
@@ -126,6 +123,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final submitting = ref.watch(
       authControllerProvider.select((s) => s.isSubmitting),
     );
+    final router = StackRouterScope.of(context)?.controller;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -156,9 +154,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                     _enter(
                       0.0,
                       0.35,
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: LanguageSwitcher(),
+                      Row(
+                        children: [
+                          if (router != null && router.canPop())
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).backButtonTooltip,
+                              onPressed: submitting
+                                  ? null
+                                  : () => router.maybePop(),
+                              icon: const BackButtonIcon(),
+                            ),
+                          const Spacer(),
+                          const LanguageSwitcher(),
+                        ],
                       ),
                       offset: const Offset(0, -12),
                     ),
@@ -234,8 +244,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () =>
-                              context.router.push(const ForgotPasswordRoute()),
+                          onPressed: submitting
+                              ? null
+                              : () => context.router.push(
+                                  const ForgotPasswordRoute(),
+                                ),
                           child: Text(
                             context.l10n.commonForgotPassword,
                             style: AppFont.labelLarge.copyWith(
@@ -256,34 +269,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                         onPressed: submitting ? null : _login,
                       ),
                     ),
-                    if (AppConstants.enableSocialLogin) ...[
-                      const SizedBox(height: AppSpacing.xxl),
-
-                      // --- Divider -----------------------------------------
-                      _enter(0.50, 0.82, const OrDivider()),
-                      const SizedBox(height: AppSpacing.xl),
-
-                      // --- Social ------------------------------------------
-                      _enter(
-                        0.58,
-                        0.88,
-                        SocialButton(
-                          svg: BrandSvg.google,
-                          label: context.l10n.authContinueWithGoogle,
-                          onPressed: _socialUnavailable,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      _enter(
-                        0.64,
-                        0.93,
-                        SocialButton(
-                          svg: BrandSvg.facebook,
-                          label: context.l10n.authContinueWithFacebook,
-                          onPressed: _socialUnavailable,
-                        ),
-                      ),
-                    ],
+                    _enter(0.5, 0.9, const CloudProviderButtons()),
                     const SizedBox(height: AppSpacing.xxxl),
 
                     // --- Sign up -------------------------------------------
@@ -301,8 +287,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               ),
                             ),
                             GestureDetector(
-                              onTap: () =>
-                                  context.router.push(const RegisterRoute()),
+                              onTap: submitting
+                                  ? null
+                                  : () => context.router.push(
+                                      const RegisterRoute(),
+                                    ),
                               child: Text(
                                 context.l10n.loginSignUpCta,
                                 style: AppFont.labelLarge.copyWith(
