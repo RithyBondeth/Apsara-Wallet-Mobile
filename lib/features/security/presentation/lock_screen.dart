@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -96,68 +97,97 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     // Block the system back gesture — the app stays locked until unlocked.
     return PopScope(
       canPop: false,
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
-            child: Column(
-              children: [
-                const Spacer(flex: 2),
-                const GoldMedallion(icon: LucideIcons.lockKeyhole),
-                const SizedBox(height: AppSpacing.xl),
-                Text(context.l10n.lockTitle, style: AppFont.headingMedium),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  context.l10n.lockSubtitle,
-                  style: AppFont.bodyMedium.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                PinDots(filled: _pin.length),
-                const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  height: 20,
-                  child: _error == null
-                      ? null
-                      : Text(
-                          _error!,
-                          textAlign: TextAlign.center,
-                          style: AppFont.labelLarge.copyWith(
-                            color: AppColors.error,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      const SizedBox(height: AppSpacing.md),
+                      GoldMedallion(
+                        icon: LucideIcons.lockKeyhole,
+                        size: (constraints.maxHeight * 0.18)
+                            .clamp(112.0, 168.0)
+                            .toDouble(),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      Text(
+                        context.l10n.lockTitle,
+                        textAlign: TextAlign.center,
+                        style: AppFont.headingMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        context.l10n.lockSubtitle,
+                        textAlign: TextAlign.center,
+                        style: AppFont.bodyMedium.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xxl),
+                      PinDots(filled: _pin.length),
+                      const SizedBox(height: AppSpacing.lg),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 20),
+                        child: _error == null
+                            ? const SizedBox.shrink()
+                            : Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: AppFont.labelLarge.copyWith(
+                                  color: AppColors.error,
+                                ),
+                              ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: PinPad(
+                          onDigit: _onDigit,
+                          onBackspace: _onBackspace,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      if (lock.canUseBiometric)
+                        TextButton.icon(
+                          onPressed: _busy ? null : _tryBiometric,
+                          icon: const Icon(
+                            LucideIcons.fingerprint,
+                            color: AppColors.primary,
+                          ),
+                          label: Text(
+                            context.l10n.lockUseBiometric,
+                            style: AppFont.labelLarge.copyWith(
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                PinPad(onDigit: _onDigit, onBackspace: _onBackspace),
-                const SizedBox(height: AppSpacing.lg),
-                if (lock.canUseBiometric)
-                  TextButton.icon(
-                    onPressed: _busy ? null : _tryBiometric,
-                    icon: const Icon(
-                      LucideIcons.fingerprint,
-                      color: AppColors.primary,
-                    ),
-                    label: Text(
-                      context.l10n.lockUseBiometric,
-                      style: AppFont.labelLarge.copyWith(
-                        color: AppColors.primary,
+                      TextButton(
+                        onPressed: _usePassword,
+                        child: Text(
+                          context.l10n.lockUsePassword,
+                          textAlign: TextAlign.center,
+                          style: AppFont.labelLarge.copyWith(
+                            color: context.colors.onSurfaceVariant,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                const Spacer(),
-                TextButton(
-                  onPressed: _usePassword,
-                  child: Text(
-                    context.l10n.lockUsePassword,
-                    style: AppFont.labelLarge.copyWith(
-                      color: context.colors.onSurfaceVariant,
-                    ),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
+              ),
             ),
           ),
         ),
