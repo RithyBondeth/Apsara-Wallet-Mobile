@@ -54,6 +54,7 @@ class ApiRecurringRule {
       title: title,
       category: category,
       walletName: walletName,
+      walletId: walletId,
       amountKhr: amountKhr,
       type: ETransactionType.values.byName(type),
       frequency: frequency == 'weekly'

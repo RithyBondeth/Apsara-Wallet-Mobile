@@ -17,6 +17,7 @@ class TransactionRecord {
     required this.title,
     required this.category,
     required this.walletName,
+    this.walletId,
     required this.date,
     required this.amountKhr,
     required this.type,
@@ -27,6 +28,7 @@ class TransactionRecord {
   final String title;
   final TxCategory category;
   final String walletName;
+  final String? walletId;
   final DateTime date;
   final int amountKhr;
   final ETransactionType type;

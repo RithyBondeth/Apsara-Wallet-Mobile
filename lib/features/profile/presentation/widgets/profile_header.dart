@@ -66,13 +66,15 @@ class ProfileHeader extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              data.email,
-              style: AppFont.bodyMedium.copyWith(
-                color: _ivory.withValues(alpha: 0.78),
+            if (data.email.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                data.email,
+                style: AppFont.bodyMedium.copyWith(
+                  color: _ivory.withValues(alpha: 0.78),
+                ),
               ),
-            ),
+            ],
             if (data.membership.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               _membershipBadge(),

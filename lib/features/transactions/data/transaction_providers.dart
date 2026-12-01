@@ -1,3 +1,6 @@
+import 'package:apsara_wallet_mobile/features/budget/data/budget_providers.dart';
+import 'package:apsara_wallet_mobile/features/notifications/data/notifications_providers.dart';
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
@@ -21,9 +24,16 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
 
   @override
   Future<List<TransactionRecord>> build() async {
-    final index = await ref.watch(categoryIndexProvider.future);
-    final userCats = await ref.watch(userCategoriesProvider.future);
-    final wallets = await ref.watch(walletsProvider.future);
+    watchAccountData(ref, () => state = const AsyncData([]));
+    final markOffline = deferredOfflineMarker(ref, 'transactions');
+    final cache = ref.watch(jsonCacheProvider);
+    final api = ref.watch(transactionApiProvider);
+    final indexFuture = ref.watch(categoryIndexProvider.future);
+    final categoriesFuture = ref.watch(userCategoriesProvider.future);
+    final walletsFuture = ref.watch(walletsProvider.future);
+    final index = await indexFuture;
+    final userCats = await categoriesFuture;
+    final wallets = await walletsFuture;
     final nameById = {
       for (final w in wallets)
         if (w.id != null) w.id!: w.name,
@@ -39,17 +49,16 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     // Live fetch → cache the raw snapshot; on network failure fall back to the
     // last good snapshot (stale) so the ledger stays readable offline. No
     // snapshot → rethrow so the screen can offer a retry.
-    final cache = ref.read(jsonCacheProvider);
     List<dynamic> raw;
     try {
-      raw = await _api.fetchRaw();
+      raw = await api.fetchRaw();
       await cache.writeList(StorageKeys.cachedTransactions, raw);
-      _markOffline(stale: false);
+      markOffline(false);
     } catch (e) {
       final cached = await cache.readList(StorageKeys.cachedTransactions);
       if (cached == null) rethrow;
       raw = cached;
-      _markOffline(stale: true);
+      markOffline(true);
     }
     final apiTxns = raw
         .map((e) => ApiTransaction.fromJson(e as Map<String, dynamic>))
@@ -71,16 +80,6 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     return records;
   }
 
-  // Deferred so we never modify another provider during this one's build.
-  void _markOffline({required bool stale}) {
-    Future.microtask(() {
-      final notifier = ref.read(offlineSourcesProvider.notifier);
-      stale
-          ? notifier.markStale('transactions')
-          : notifier.markFresh('transactions');
-    });
-  }
-
   Future<void> add(TransactionRecord record) async {
     final index = await ref.read(categoryIndexProvider.future);
     final wallets = await ref.read(walletsProvider.future);
@@ -88,12 +87,12 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
       throw StateError('no-wallet');
     }
 
-    // Resolve the backend ids. Fall back to the first wallet / an "Others"
-    // category so a stray name/slug never blocks the save.
-    final wallet = wallets.firstWhere(
-      (w) => w.name == record.walletName,
-      orElse: () => wallets.first,
+    // Wallet identity must be explicit; a display name is not unique.
+    final matches = wallets.where(
+      (w) => w.id != null && w.id == record.walletId,
     );
+    if (matches.isEmpty) throw StateError('map-failed');
+    final wallet = matches.single;
     final categoryId =
         index.uuidForSlug(record.category.id) ??
         index.uuidForSlug(
@@ -118,6 +117,8 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     // The backend moved the wallet balance too — refresh wallets so the
     // dashboard total and wallet balances reflect it.
     ref.invalidate(walletsProvider);
+    ref.invalidate(budgetDataProvider);
+    ref.invalidate(notificationsProvider);
     await _reload();
   }
 
@@ -129,10 +130,11 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     final wallets = await ref.read(walletsProvider.future);
     if (wallets.isEmpty) throw StateError('no-wallet');
 
-    final wallet = wallets.firstWhere(
-      (w) => w.name == record.walletName,
-      orElse: () => wallets.first,
+    final matches = wallets.where(
+      (w) => w.id != null && w.id == record.walletId,
     );
+    if (matches.isEmpty) throw StateError('map-failed');
+    final wallet = matches.single;
     final categoryId =
         index.uuidForSlug(record.category.id) ??
         index.uuidForSlug(
@@ -156,18 +158,22 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     );
     if (!ok) throw StateError('update-failed');
     ref.invalidate(walletsProvider);
+    ref.invalidate(budgetDataProvider);
+    ref.invalidate(notificationsProvider);
     await _reload();
   }
 
   Future<void> remove(String id) async {
-    await _api.delete(id);
+    if (!await _api.delete(id)) throw StateError('delete-failed');
     ref.invalidate(walletsProvider);
+    ref.invalidate(budgetDataProvider);
+    ref.invalidate(notificationsProvider);
     await _reload();
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    ref.invalidateSelf();
+    await future;
   }
 }
 

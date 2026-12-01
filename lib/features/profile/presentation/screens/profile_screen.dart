@@ -1,3 +1,4 @@
+import '../widgets/local_backup_sheet.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_bottom_bar.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     return ProfileData(
       fullName: user?.displayName ?? '',
-      email: user?.email ?? '',
+      email: user?.isLocal == true
+          ? context.l10n.localAccountLabel
+          : user?.email ?? '',
       phone: user?.phone ?? '',
       membership: membership,
       memberSince: membership,
@@ -84,16 +87,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
   void _openSettings() => context.router.push(const SettingsRoute());
 
-  void _confirmSignOut() {
+  void _confirmSignOut({bool cloud = false}) {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => _SignOutSheet(
+        isLocal: ref.read(authControllerProvider).user?.isLocal == true,
         onConfirm: () async {
           Navigator.of(context).pop();
           await ref.read(authControllerProvider.notifier).logout();
           if (!mounted) return;
-          this.context.router.replaceAll([const WelcomeRoute()]);
+          this.context.router.replaceAll([
+            cloud ? const LoginRoute() : const WelcomeRoute(),
+          ]);
         },
       ),
     );
@@ -185,6 +191,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       child: SettingsSection(
                         title: context.l10n.profileSectionAccount,
                         children: [
+                          if (ref.watch(authControllerProvider).user?.isLocal ==
+                              true) ...[
+                            SettingsTile(
+                              icon: LucideIcons.hardDrive,
+                              title: context.l10n.localBackupTitle,
+                              subtitle: context.l10n.localAccountNotice,
+                              onTap: () => showLocalBackupSheet(context),
+                            ),
+                            SettingsTile(
+                              icon: LucideIcons.cloud,
+                              title: context.l10n.localCloudSignIn,
+                              onTap: () => _confirmSignOut(cloud: true),
+                            ),
+                          ],
                           SettingsTile(
                             icon: LucideIcons.user,
                             title: context.l10n.profilePersonalInfo,
@@ -322,7 +342,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
 /// Confirmation sheet shown before signing out.
 class _SignOutSheet extends StatelessWidget {
-  const _SignOutSheet({required this.onConfirm});
+  const _SignOutSheet({required this.onConfirm, this.isLocal = false});
+  final bool isLocal;
 
   final VoidCallback onConfirm;
 
@@ -382,7 +403,9 @@ class _SignOutSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            context.l10n.profileSignOutConfirmBody,
+            isLocal
+                ? context.l10n.localSignOutNotice
+                : context.l10n.profileSignOutConfirmBody,
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
           ),

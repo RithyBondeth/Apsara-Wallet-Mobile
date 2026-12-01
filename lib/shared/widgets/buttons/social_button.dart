@@ -20,10 +20,10 @@ class BrandSvg {
 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
 </svg>''';
 
-  static const String facebook = '''
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-<path fill="#1877F2" d="M36 18C36 8.06 27.94 0 18 0S0 8.06 0 18c0 8.98 6.58 16.43 15.19 17.78V23.2h-4.57V18h4.57v-3.96c0-4.51 2.69-7 6.8-7 1.97 0 4.03.35 4.03.35v4.43h-2.27c-2.24 0-2.94 1.39-2.94 2.82V18h5l-.8 5.2h-4.2v12.58C29.42 34.43 36 26.98 36 18z"/>
-<path fill="#fff" d="M25.03 23.2l.8-5.2h-5v-3.36c0-1.42.7-2.82 2.94-2.82h2.27V7.39s-2.06-.35-4.03-.35c-4.11 0-6.8 2.49-6.8 7V18h-4.57v5.2h4.57v12.58a18.1 18.1 0 0 0 5.62 0V23.2h4.2z"/>
+  static const String telegram = '''
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="12" fill="#229ED9"/>
+<path fill="#fff" d="m5.7 11.8 11.1-4.3c.5-.2.9.1.7.8l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.1.2-.3.3-.5.3l.2-2.9 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.8-.9c-.6-.2-.6-.5-.1-.7z"/>
 </svg>''';
 }
 
@@ -39,7 +39,7 @@ class SocialButton extends StatefulWidget {
 
   final String svg;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   State<SocialButton> createState() => _SocialButtonState();
@@ -67,8 +67,8 @@ class _SocialButtonState extends State<SocialButton>
         : AppColors.textMuted.withValues(alpha: 0.35);
 
     return GestureDetector(
-      onTapDown: (_) => _press.forward(),
-      onTapUp: (_) => _press.reverse(),
+      onTapDown: widget.onPressed == null ? null : (_) => _press.forward(),
+      onTapUp: widget.onPressed == null ? null : (_) => _press.reverse(),
       onTapCancel: () => _press.reverse(),
       onTap: widget.onPressed,
       child: AnimatedBuilder(

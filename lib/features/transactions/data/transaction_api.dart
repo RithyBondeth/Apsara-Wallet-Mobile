@@ -50,6 +50,7 @@ class ApiTransaction {
       title: title,
       category: category,
       walletName: walletName,
+      walletId: walletId,
       date: DateTime.parse(date).toLocal(),
       amountKhr: amountKhr,
       type: ETransactionType.values.byName(type),

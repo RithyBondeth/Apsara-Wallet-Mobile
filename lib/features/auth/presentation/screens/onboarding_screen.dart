@@ -88,8 +88,7 @@ class _OnBoardingScreenState extends ConsumerState<OnBoardingScreen>
   bool get _isLast => _page.round() >= _pageCount - 1;
 
   void _finish() {
-    // "Get Started" is the new-user path: the tour hands off to sign-up.
-    context.router.replace(const RegisterRoute());
+    context.router.replaceAll([const WelcomeRoute()]);
   }
 
   void _next() {

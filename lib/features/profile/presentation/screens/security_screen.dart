@@ -59,11 +59,53 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     );
   }
 
-  /// Confirms + performs permanent account deletion. Requires re-entering the
-  /// password (verified server-side), then lands on Welcome once the session
-  /// is cleared.
+  /// Confirms deletion and reauthenticates cloud accounts before removing data.
   Future<void> _confirmDeleteAccount() async {
     final l10n = context.l10n;
+    final auth = ref.read(authControllerProvider);
+    if (auth.isSubmitting) return;
+    final isLocal = auth.user?.isLocal == true;
+    final socialProvider = auth.user?.socialProvider;
+    if (isLocal || socialProvider != null) {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(
+            isLocal ? l10n.localDeleteTitle : l10n.deleteAccountDialogTitle,
+          ),
+          content: Text(
+            isLocal ? l10n.localDeleteBody : l10n.authSocialDeleteBody,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.deleteAccountConfirm),
+            ),
+          ],
+        ),
+      );
+      if (confirm != true || !mounted) return;
+      final controller = ref.read(authControllerProvider.notifier);
+      final ok = socialProvider == null
+          ? await controller.deleteAccount('')
+          : await controller.deleteSocialAccount(socialProvider);
+      if (!mounted) return;
+      if (ok) {
+        context.router.replaceAll([const WelcomeRoute()]);
+      } else {
+        final error = ref.read(authControllerProvider).errorMessage;
+        if (isLocal) {
+          _toast(l10n.deleteAccountFailed);
+        } else if (error != null) {
+          _toast(localizedApiError(l10n, error));
+        }
+      }
+      return;
+    }
     final passwordController = TextEditingController();
 
     final deleted = await showDialog<bool>(
@@ -206,6 +248,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lock = ref.watch(appLockControllerProvider);
+    final user = ref.watch(authControllerProvider).user;
     return SettingsSubScaffold(
       title: l10n.securityTitle,
       children: [
@@ -246,12 +289,13 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
         SettingsSection(
           title: l10n.securitySectionPrivacy,
           children: [
-            SettingsTile(
-              icon: LucideIcons.keyRound,
-              title: l10n.securityChangePassword,
-              subtitle: l10n.securityChangePasswordSubtitle,
-              onTap: () => context.router.push(const ChangePasswordRoute()),
-            ),
+            if (user?.isLocal != true && user?.socialProvider == null)
+              SettingsTile(
+                icon: LucideIcons.keyRound,
+                title: l10n.securityChangePassword,
+                subtitle: l10n.securityChangePasswordSubtitle,
+                onTap: () => context.router.push(const ChangePasswordRoute()),
+              ),
             SettingsTile(
               icon: LucideIcons.smartphone,
               title: l10n.securityAppLock,
@@ -280,8 +324,12 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
           children: [
             SettingsTile(
               icon: LucideIcons.trash2,
-              title: l10n.securityDeleteAccount,
-              subtitle: l10n.securityDeleteAccountSubtitle,
+              title: ref.watch(authControllerProvider).user?.isLocal == true
+                  ? l10n.localDeleteTitle
+                  : l10n.securityDeleteAccount,
+              subtitle: ref.watch(authControllerProvider).user?.isLocal == true
+                  ? l10n.localDeleteBody
+                  : l10n.securityDeleteAccountSubtitle,
               destructive: true,
               showChevron: false,
               onTap: _confirmDeleteAccount,

@@ -33,7 +33,26 @@ class AppLocalizationsKm extends AppLocalizations {
   String get authContinueWithGoogle => 'បន្តជាមួយ Google';
 
   @override
-  String get authContinueWithFacebook => 'បន្តជាមួយ Facebook';
+  String get authSocialDeleteBody =>
+      'ការលុបនេះនឹងលុបគណនី និងទិន្នន័យទាំងអស់ជាអចិន្ត្រៃយ៍។ សូមចូលដោយប្រើគណនីដដែលដើម្បីបញ្ជាក់។';
+
+  @override
+  String get authSocialWrongAccount => 'សូមប្រើគណនីដដែល ដើម្បីបញ្ជាក់ការលុប។';
+
+  @override
+  String get authSocialEmailTaken =>
+      'អ៊ីមែលនេះត្រូវបានប្រើរួចហើយ។ សូមចូលគណនីដោយប្រើវិធីដើមរបស់អ្នក។';
+
+  @override
+  String get authSocialUnavailable =>
+      'វិធីចូលគណនីនេះមិនអាចប្រើបានជាបណ្ដោះអាសន្ន។';
+
+  @override
+  String get authSocialInvalid =>
+      'ការចូលគណនីបានផុតកំណត់ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
+  String get authContinueWithTelegram => 'បន្តជាមួយ Telegram';
 
   @override
   String get authOrContinueWith => 'ឬបន្តជាមួយ';
@@ -44,12 +63,6 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get welcomeTagline =>
       'ដៃគូឆ្លាតវៃរបស់អ្នក\nសម្រាប់ការគ្រប់គ្រងហិរញ្ញវត្ថុកាន់តែប្រសើរ។';
-
-  @override
-  String get welcomeNewHerePrompt => 'ទើបចូលប្រើ? ';
-
-  @override
-  String get welcomeCreateAccountCta => 'បង្កើតគណនី';
 
   @override
   String get onboardingTitle1 =>
@@ -74,10 +87,10 @@ class AppLocalizationsKm extends AppLocalizations {
       'ថវិកាឆ្លាតវៃ និងការវិភាគច្បាស់លាស់ ប្រែក្លាយការចំណាយប្រចាំថ្ងៃ ទៅជាការសម្រេចចិត្តហិរញ្ញវត្ថុប្រកបដោយទំនុកចិត្ត។';
 
   @override
-  String get loginTitle => 'ចូលគណនី';
+  String get loginTitle => 'ចូលគណនីក្លោដ';
 
   @override
-  String get loginSubtitle => 'សូមស្វាគមន៍ត្រឡប់មកវិញ! សូមចូលគណនីដើម្បីបន្ត។';
+  String get loginSubtitle => 'ចូលគណនីដើម្បីប្រើកាបូបក្លោដរបស់អ្នក។';
 
   @override
   String get loginPasswordLabel => 'ពាក្យសម្ងាត់';
@@ -136,9 +149,6 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get authSessionExpired => 'សម័យរបស់អ្នកបានផុតកំណត់។ សូមចូលម្តងទៀត។';
-
-  @override
-  String get authSocialComingSoon => 'វិធីចូលនេះមិនទាន់មានទេ';
 
   @override
   String get walletAddFailed => 'មិនអាចបន្ថែមកាបូបបានទេ។ សូមព្យាយាមម្តងទៀត។';
@@ -1827,4 +1837,83 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get settingsLanguageLabel => 'ភាសា';
+
+  @override
+  String get localUseDevice => 'ប្រើនៅលើឧបករណ៍នេះ';
+
+  @override
+  String get localDefaultName => 'កាបូបរបស់ខ្ញុំ';
+
+  @override
+  String get localWelcomeNotice =>
+      'មិនចាំបាច់ចុះឈ្មោះទេ។ រក្សាទិន្នន័យហិរញ្ញវត្ថុនៅលើឧបករណ៍នេះ និងនាំចេញច្បាប់បម្រុងដើម្បីការពារទិន្នន័យ។';
+
+  @override
+  String get localAccountLabel => 'គណនីលើឧបករណ៍តែប៉ុណ្ណោះ';
+
+  @override
+  String get localAccountNotice =>
+      'រក្សាទុកលើឧបករណ៍នេះ។ ការចូលគណនីក្លោដប្រើគណនីផ្សេង ហើយទិន្នន័យមូលដ្ឋាននៅទីនេះដដែល។';
+
+  @override
+  String get localCloudSignIn => 'ចូលគណនីក្លោដ';
+
+  @override
+  String get welcomeTourLink => 'មើលការណែនាំ';
+
+  @override
+  String get localOpenFailed =>
+      'មិនអាចបើកទិន្នន័យលើឧបករណ៍បានទេ។ សូមព្យាយាមម្ដងទៀត ឬស្ដារច្បាប់បម្រុង។';
+
+  @override
+  String get localBackupTitle => 'បម្រុងទុក និងស្ដារទិន្នន័យ';
+
+  @override
+  String get localBackupNotice =>
+      'ច្បាប់បម្រុងរួមបញ្ចូលហិរញ្ញវត្ថុរបស់អ្នក និងត្រូវបានអ៊ិនគ្រីបដោយឃ្លាសម្ងាត់។ រក្សាច្បាប់ចម្លងនៅក្រៅកម្មវិធីនេះ។ ការបាត់ឧបករណ៍ ឬលុបទិន្នន័យកម្មវិធីអាចធ្វើឱ្យបាត់ទិន្នន័យ។ ឃ្លាសម្ងាត់ដែលភ្លេចមិនអាចយកមកវិញបានទេ។';
+
+  @override
+  String get localBackupExport => 'នាំចេញច្បាប់បម្រុង';
+
+  @override
+  String get localRestore => 'ស្ដារច្បាប់បម្រុង';
+
+  @override
+  String get localBackupPassword => 'ឃ្លាសម្ងាត់ច្បាប់បម្រុង (១២ តួឡើងទៅ)';
+
+  @override
+  String get localBackupConfirmPassword => 'បញ្ជាក់ឃ្លាសម្ងាត់';
+
+  @override
+  String get localBackupPasswordError =>
+      'ប្រើយ៉ាងតិច ១២ តួ ហើយបញ្ចូលឃ្លាសម្ងាត់ដូចគ្នាទាំងពីរដង។';
+
+  @override
+  String get localBackupSuccess => 'បានរក្សាទុកច្បាប់បម្រុងដែលបានអ៊ិនគ្រីប។';
+
+  @override
+  String get localBackupFailed =>
+      'មិនអាចបញ្ចប់សកម្មភាពនេះបានទេ។ សូមពិនិត្យឯកសារ ឃ្លាសម្ងាត់ និងសិទ្ធិចូលប្រើទំហំផ្ទុក រួចព្យាយាមម្ដងទៀត។';
+
+  @override
+  String get localRestoreTitle => 'ជំនួសទិន្នន័យលើឧបករណ៍?';
+
+  @override
+  String localRestoreConfirm(int wallets, int transactions) {
+    return 'ច្បាប់បម្រុងនេះមានកាបូប $wallets និងប្រតិបត្តិការ $transactions។ ការស្ដារនឹងជំនួសហិរញ្ញវត្ថុមូលដ្ឋានបច្ចុប្បន្នទាំងអស់។ សូមនាំចេញច្បាប់បម្រុងជាមុន បើអ្នកចង់រក្សាទុក។';
+  }
+
+  @override
+  String get localRestoreSuccess => 'បានស្ដារទិន្នន័យហិរញ្ញវត្ថុលើឧបករណ៍។';
+
+  @override
+  String get localDeleteTitle => 'លុបទិន្នន័យលើឧបករណ៍';
+
+  @override
+  String get localDeleteBody =>
+      'សកម្មភាពនេះលុបហិរញ្ញវត្ថុ និងលេខកូដ PIN របស់គណនីលើឧបករណ៍នេះជាអចិន្ត្រៃយ៍។ សូមនាំចេញច្បាប់បម្រុងជាមុន បើអ្នកចង់រក្សាទិន្នន័យ។';
+
+  @override
+  String get localSignOutNotice =>
+      'ហិរញ្ញវត្ថុ និងលេខកូដ PIN នៅតែបានរក្សាទុក។ ជ្រើស «ប្រើនៅលើឧបករណ៍នេះ» ដើម្បីបើកម្ដងទៀត។';
 }

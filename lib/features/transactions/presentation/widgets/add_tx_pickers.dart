@@ -148,10 +148,10 @@ Future<Wallet?> showWalletPicker(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                   border: Border.all(
-                    color: w.name == selected?.name
+                    color: w.id == selected?.id
                         ? AppColors.primary
                         : AppColors.surfaceVariant,
-                    width: w.name == selected?.name ? 1.4 : 1,
+                    width: w.id == selected?.id ? 1.4 : 1,
                   ),
                 ),
                 child: Row(

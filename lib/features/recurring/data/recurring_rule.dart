@@ -16,6 +16,7 @@ class RecurringRule {
     required this.title,
     required this.category,
     required this.walletName,
+    this.walletId,
     required this.amountKhr,
     required this.type,
     required this.frequency,
@@ -27,6 +28,7 @@ class RecurringRule {
   final String title;
   final TxCategory category;
   final String walletName;
+  final String? walletId;
   final int amountKhr;
   final ETransactionType type;
   final ERecurrenceFrequency frequency;
@@ -48,6 +50,7 @@ class RecurringRule {
     String? title,
     TxCategory? category,
     String? walletName,
+    String? walletId,
     int? amountKhr,
     ETransactionType? type,
     ERecurrenceFrequency? frequency,
@@ -58,6 +61,7 @@ class RecurringRule {
     title: title ?? this.title,
     category: category ?? this.category,
     walletName: walletName ?? this.walletName,
+    walletId: walletId ?? this.walletId,
     amountKhr: amountKhr ?? this.amountKhr,
     type: type ?? this.type,
     frequency: frequency ?? this.frequency,

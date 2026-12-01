@@ -558,7 +558,7 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
         _expenseCategory = r.category;
       }
       _wallet = widget.wallets.firstWhere(
-        (w) => w.name == r.walletName,
+        (w) => w.id != null && w.id == r.walletId,
         orElse: () => _wallet,
       );
     }
@@ -629,6 +629,7 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
           title: title,
           category: _category,
           walletName: _wallet.name,
+          walletId: _wallet.id,
           amountKhr: amountKhr,
           type: _type,
           frequency: _frequency,

@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
 import 'package:apsara_wallet_mobile/core/networks/api_client.dart';
 import 'package:apsara_wallet_mobile/core/storages/json_cache.dart';
@@ -133,8 +134,9 @@ final categoryApiProvider = Provider<CategoryApi>(
 /// budget category resolution both depend on it. (Supporting data, so it does
 /// not itself drive the offline banner; wallets/transactions/budgets do.)
 final categoriesListProvider = FutureProvider<List<ApiCategory>>((ref) async {
+  watchAccountData(ref, () => ref.state = const AsyncData([]));
   final api = ref.watch(categoryApiProvider);
-  final cache = ref.read(jsonCacheProvider);
+  final cache = ref.watch(jsonCacheProvider);
   List<dynamic> raw;
   try {
     raw = await api.fetchRaw();
@@ -151,6 +153,7 @@ final categoriesListProvider = FutureProvider<List<ApiCategory>>((ref) async {
 });
 
 final categoryIndexProvider = FutureProvider<CategoryIndex>((ref) async {
+  watchAccountData(ref, () => ref.state = AsyncData(CategoryIndex(const [])));
   final categories = await ref.watch(categoriesListProvider.future);
   return CategoryIndex(categories);
 });
@@ -161,6 +164,13 @@ final userCategoriesProvider =
     FutureProvider<({List<TxCategory> expense, List<TxCategory> income})>((
       ref,
     ) async {
+      watchAccountData(
+        ref,
+        () => ref.state = const AsyncData((
+          expense: <TxCategory>[],
+          income: <TxCategory>[],
+        )),
+      );
       final categories = await ref.watch(categoriesListProvider.future);
       final user = categories.where((c) => !c.isSystem).toList();
       return (

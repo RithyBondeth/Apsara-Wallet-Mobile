@@ -116,6 +116,14 @@ class AppLockController extends StateNotifier<AppLockState> {
     );
   }
 
+  /// Forget the current in-memory lock at the account boundary. Cloud PIN
+  /// configuration is cleared on sign-out; local configuration is retained
+  /// in its separate namespace and loaded again before reopening the ledger.
+  void resetSession() {
+    _backgroundedAt = null;
+    state = const AppLockState(isLoaded: true);
+  }
+
   /// Turns the whole feature off: clears the PIN and biometric opt-in.
   Future<void> disableLock() async {
     await _storage.clearAll();

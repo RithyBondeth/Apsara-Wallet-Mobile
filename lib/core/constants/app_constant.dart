@@ -47,13 +47,8 @@ class AppConstants {
   static const double defaultKhrPerUsd = 4100;
 
   // =========================
-  // FEATURE FLAGS (no backend yet — keep hidden so the UI never shows a
-  // control that only says "coming soon"; store reviewers flag those, and
-  // Apple requires Sign in with Apple the moment Google sign-in is offered)
+  // FEATURE FLAGS
   // =========================
-  /// Google / Facebook sign-in buttons on Login and Register.
-  static const bool enableSocialLogin = false;
-
   /// Two-factor toggle on Security & Privacy.
   static const bool enableAccountSecurityExtras = false;
 }

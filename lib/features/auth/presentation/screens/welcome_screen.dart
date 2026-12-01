@@ -1,3 +1,6 @@
+import '../../../profile/presentation/widgets/local_backup_sheet.dart';
+import '../../../auth/application/auth_controller.dart';
+import '../../../security/application/app_lock_controller.dart';
 import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
@@ -18,8 +21,7 @@ import 'package:apsara_wallet_mobile/shared/widgets/buttons/secondary_button.dar
 import 'package:apsara_wallet_mobile/shared/widgets/controls/language_switcher.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
 
-/// First screen after the splash: the apsara welcomes the user and offers
-/// the two paths in — Get Started (new user tour) or Login.
+/// Entry point for on-device wallets and cloud accounts.
 @RoutePage()
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -56,8 +58,28 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     super.dispose();
   }
 
+  Future<void> _useDevice() async {
+    final ok = await ref
+        .read(authControllerProvider.notifier)
+        .useOnThisDevice(name: context.l10n.localDefaultName);
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.localOpenFailed)));
+      return;
+    }
+    final lock = ref.read(appLockControllerProvider.notifier);
+    await lock.load();
+    lock.lockIfEnabled();
+    if (mounted) context.router.replaceAll([const DashboardRoute()]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final submitting = ref.watch(
+      authControllerProvider.select((state) => state.isSubmitting),
+    );
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -168,57 +190,60 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                         const Spacer(flex: 3),
 
                         // --- Actions -------------------------------------------
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            context.l10n.localWelcomeNotice,
+                            textAlign: TextAlign.center,
+                            style: AppFont.bodySmall,
+                          ),
+                        ),
                         FadeSlideIn(
                           controller: _intro,
                           start: 0.4,
                           end: 0.78,
                           child: PrimaryButton(
-                            label: context.l10n.commonGetStarted,
-                            onPressed: () =>
-                                context.router.push(const OnBoardingRoute()),
+                            label: context.l10n.localUseDevice,
+                            loading: submitting,
+                            onPressed: submitting ? null : _useDevice,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        TextButton(
+                          onPressed: submitting
+                              ? null
+                              : () => showLocalBackupSheet(
+                                  context,
+                                  restoreOnly: true,
+                                ),
+                          child: Text(
+                            context.l10n.localRestore,
+                            style: AppFont.bodySmall.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
                         FadeSlideIn(
                           controller: _intro,
                           start: 0.5,
                           end: 0.86,
                           child: SecondaryButton(
-                            label: context.l10n.commonLogin,
-                            onPressed: () =>
-                                context.router.push(const LoginRoute()),
+                            label: context.l10n.localCloudSignIn,
+                            onPressed: submitting
+                                ? null
+                                : () => context.router.push(const LoginRoute()),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
-
-                        // --- Register footer -----------------------------------
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.6,
-                          end: 0.95,
-                          child: Center(
-                            child: Wrap(
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  context.l10n.welcomeNewHerePrompt,
-                                  style: AppFont.bodyMedium.copyWith(
-                                    color: context.colors.onSurfaceVariant,
-                                  ),
+                        TextButton(
+                          onPressed: submitting
+                              ? null
+                              : () => context.router.push(
+                                  const OnBoardingRoute(),
                                 ),
-                                GestureDetector(
-                                  onTap: () => context.router.push(
-                                    const RegisterRoute(),
-                                  ),
-                                  child: Text(
-                                    context.l10n.welcomeCreateAccountCta,
-                                    style: AppFont.labelLarge.copyWith(
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          child: Text(
+                            context.l10n.welcomeTourLink,
+                            style: AppFont.bodySmall.copyWith(
+                              color: AppColors.primary,
                             ),
                           ),
                         ),

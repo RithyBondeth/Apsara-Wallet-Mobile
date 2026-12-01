@@ -6,11 +6,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:apsara_wallet_mobile/core/constants/asset_path_constant.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:apsara_wallet_mobile/features/auth/data/auth_models.dart';
+import 'package:apsara_wallet_mobile/features/auth/data/auth_repository.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/welcome_screen.dart';
 
 Widget _wrap(Widget child) {
   return ProviderScope(
+    overrides: [
+      enabledSocialProvidersProvider.overrideWith(
+        (_) => const [SocialProvider.google, SocialProvider.telegram],
+      ),
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

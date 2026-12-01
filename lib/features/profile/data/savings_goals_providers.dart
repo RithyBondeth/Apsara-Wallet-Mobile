@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/features/profile/data/savings_goal_api.dart';
@@ -13,6 +14,7 @@ class SavingsGoalsNotifier extends AsyncNotifier<List<SavingsGoal>> {
 
   @override
   Future<List<SavingsGoal>> build() async {
+    watchAccountData(ref, () => state = const AsyncData([]));
     final apiGoals = await _api.list();
     return apiGoals.map((g) => g.toGoal()).toList();
   }
@@ -58,8 +60,8 @@ class SavingsGoalsNotifier extends AsyncNotifier<List<SavingsGoal>> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    ref.invalidateSelf();
+    await future;
   }
 }
 

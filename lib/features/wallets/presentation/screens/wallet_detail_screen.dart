@@ -225,10 +225,10 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
       return const Scaffold(body: SizedBox.shrink());
     }
     final wallet = wallets[widget.index];
-    final balance = ref.watch(walletBalancesProvider)[wallet.name];
+    final balance = ref.watch(walletBalancesProvider)[wallet.id];
 
     final txs = (ref.watch(transactionsProvider).valueOrNull ?? [])
-        .where((t) => t.walletName == wallet.name)
+        .where((t) => wallet.id != null && t.walletId == wallet.id)
         .toList();
 
     // Merge this wallet's transfers into the activity feed, sorted by date.
