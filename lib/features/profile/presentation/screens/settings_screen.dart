@@ -16,9 +16,9 @@ import 'package:apsara_wallet_mobile/core/providers/notification_prefs_provider.
 import 'package:apsara_wallet_mobile/features/security/application/app_lock_controller.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_colors.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
-import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/features/home_widget/home_widget_amount_dialog.dart';
 import 'package:apsara_wallet_mobile/features/home_widget/home_widget_display.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/widgets/rate_app_sheet.dart';
@@ -403,7 +403,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 }
 
-/// Compact emerald app bar with a back button and centred title.
+/// Compact illustrated app bar with a back button and centred title.
 class _SettingsHeader extends StatelessWidget {
   const _SettingsHeader({required this.onBack});
 
@@ -413,21 +413,9 @@ class _SettingsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.of(context).padding.top;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xxl),
-          bottomRight: Radius.circular(AppRadius.xxl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.lotusRelief,
+      borderRadius: KhmerArtworkSurface.headerRadius,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.xxl,
         topInset + AppSpacing.sm,

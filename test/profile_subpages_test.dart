@@ -13,6 +13,9 @@ import 'package:apsara_wallet_mobile/features/profile/presentation/screens/savin
 import 'package:apsara_wallet_mobile/features/profile/presentation/screens/security_screen.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+
+import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 
 Widget _wrap(Widget child, {List<Override> overrides = const []}) {
@@ -57,6 +60,7 @@ void main() {
     expect(find.text('Biometric Login'), findsOneWidget);
     expect(find.byType(Switch), findsWidgets);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(SecurityScreen),
       matchesGoldenFile('goldens/security_settled.png'),
@@ -74,6 +78,7 @@ void main() {
     expect(find.text('Motorbike'), findsOneWidget);
     expect(find.text('75%'), findsOneWidget); // motorbike 4.5M/6M
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.holSilk);
     await expectLater(
       find.byType(SavingsGoalsScreen),
       matchesGoldenFile('goldens/savings_goals_settled.png'),
@@ -191,6 +196,7 @@ void main() {
 
     expect(find.text('support@apsara.social'), findsOneWidget);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(HelpSupportScreen),
       matchesGoldenFile('goldens/help_support_settled.png'),
@@ -215,6 +221,7 @@ void main() {
     expect(find.text('Apsara Wallet'), findsOneWidget);
     expect(find.text('Version 1.0.0'), findsOneWidget);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(AboutScreen),
       matchesGoldenFile('goldens/about_settled.png'),

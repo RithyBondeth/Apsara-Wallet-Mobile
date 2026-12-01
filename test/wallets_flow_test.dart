@@ -2,6 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+
+import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -227,6 +230,7 @@ void main() {
     expect(find.text('Recent Activity'), findsOneWidget);
     expect(find.text('ABA Salary'), findsOneWidget);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.holSilk);
     await expectLater(
       find.byType(WalletDetailScreen),
       matchesGoldenFile('goldens/wallet_detail.png'),

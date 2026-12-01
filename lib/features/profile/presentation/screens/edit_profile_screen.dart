@@ -11,6 +11,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/profile/data/profile_avatars.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
@@ -287,21 +288,9 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.of(context).padding.top;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xxl),
-          bottomRight: Radius.circular(AppRadius.xxl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.lotusRelief,
+      borderRadius: KhmerArtworkSurface.headerRadius,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.xxl,

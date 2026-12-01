@@ -13,6 +13,9 @@ import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_bottom_bar.dart';
 
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+
+import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 
 Widget _wrap(Widget child) {
@@ -63,6 +66,7 @@ void main() {
     expect(find.text('sokunthea.chan@gmail.com'), findsOneWidget);
     expect(find.text('Save Changes'), findsOneWidget);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
     await expectLater(
       find.byType(EditProfileScreen),
       matchesGoldenFile('goldens/edit_profile_settled.png'),
