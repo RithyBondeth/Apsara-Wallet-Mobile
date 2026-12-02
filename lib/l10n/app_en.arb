@@ -550,6 +550,7 @@
   "rateSend": "Send Feedback",
 
   "walletsTitle": "Wallets",
+  "walletDetailMissing": "This wallet is no longer available.",
   "walletsCountTotal": "{count} total",
   "@walletsCountTotal": {
     "placeholders": { "count": { "type": "int" } }

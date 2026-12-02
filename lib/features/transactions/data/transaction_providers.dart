@@ -56,8 +56,16 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
       markOffline(false);
     } catch (e) {
       final cached = await cache.readList(StorageKeys.cachedTransactions);
-      if (cached == null) rethrow;
-      raw = cached;
+      if (cached != null) {
+        raw = cached;
+      } else {
+        final legacy = await cache.readList(
+          StorageKeys.legacyCachedTransactions,
+        );
+        // The previous app could silently truncate a snapshot at 10,000 rows.
+        if (legacy == null || legacy.length >= 10000) rethrow;
+        raw = legacy;
+      }
       markOffline(true);
     }
     final apiTxns = raw

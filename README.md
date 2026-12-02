@@ -111,9 +111,8 @@ snapshots. Writes serialize, validate the entire candidate, flush a sibling file
 and atomically rename it; no failed write is published. This single-process
 implementation suits the app's current full-ledger loading model. A future
 background writer must use the same owner/queue or migrate to a transactional
-multi-process database. Files are bounded to 25 MiB; the existing transaction
-UI loads at most 10,000 records. A larger ledger needs a paginated UI/storage
-migration before that limit is reached.
+multi-process database. Files are bounded to 25 MiB. Transaction history reads a
+single device-ledger snapshot, and cloud history follows API pages to the end.
 
 Local PIN/biometric settings have a separate secure-store namespace, retained
 on sign-out and checked when reopening local mode. **Security → Delete device

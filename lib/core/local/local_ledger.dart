@@ -55,6 +55,19 @@ class LocalLedger {
     ],
   };
   static List<Row> rows(Row s, String table) => (s[table] as List).cast<Row>();
+
+  static List<Row> transactionHistory(Row s) =>
+      rows(s, 'transactions').toList()..sort(_newestFirst);
+
+  static int _newestFirst(Row a, Row b) {
+    final byDate = DateTime.parse(
+      b['date'] as String,
+    ).compareTo(DateTime.parse(a['date'] as String));
+    return byDate == 0
+        ? (b['id'] as String).compareTo(a['id'] as String)
+        : byDate;
+  }
+
   static Row find(Row s, String table, dynamic id) => rows(s, table).firstWhere(
     (r) => r['id'] == id,
     orElse: () => throw LocalLedgerError('Record not found', 404),
@@ -331,11 +344,7 @@ class LocalLedger {
               )
               .toList();
         }
-        result.sort(
-          (a, b) => DateTime.parse(
-            b['date'] as String,
-          ).compareTo(DateTime.parse(a['date'] as String)),
-        );
+        result.sort(_newestFirst);
       }
       if (table == 'transactions') {
         final page = (query['page'] as int? ?? 1).clamp(1, 100000);
@@ -492,6 +501,7 @@ class LocalLedger {
     if (table == 'transfers' && previous != null) {
       throw LocalLedgerError('Transfers cannot be edited');
     }
+    final previousDue = previous?['nextDue'] as String?;
     final row = previous ?? _new({});
     if (table == 'transactions' && previous != null) _effect(s, previous, -1);
     for (final key in fields[table]!) {
@@ -517,9 +527,11 @@ class LocalLedger {
     }
     if (table == 'recurring' && data.containsKey('nextDue')) {
       date(row['nextDue']);
-      row['anchorDay'] = reportingDate(
-        DateTime.parse(row['nextDue'] as String),
-      ).day;
+      final nextDue = DateTime.parse(row['nextDue'] as String);
+      if (previousDue == null ||
+          !nextDue.isAtSameMomentAs(DateTime.parse(previousDue))) {
+        row['anchorDay'] = reportingDate(nextDue).day;
+      }
     }
     if (table == 'transfers') {
       if (row['fromWalletId'] == row['toWalletId']) {

@@ -162,30 +162,16 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
     final items = _filtered(all);
     final now = ref.watch(nowProvider);
 
-    // Build day-grouped rows with staggered entrances.
-    final rows = <Widget>[];
+    final rows = <({int index, String? heading})>[];
     String? lastGroup;
     for (var i = 0; i < items.length; i++) {
       final t = items[i];
       final group = transactionGroupLabel(l10n, localeTag, t.date, now);
       if (group != lastGroup) {
-        rows.add(_sectionHeader(group, topPad: lastGroup != null));
+        rows.add((index: i, heading: group));
         lastGroup = group;
       }
-      final step = (0.1 + i * 0.05).clamp(0.0, 0.55);
-      rows.add(
-        FadeSlideIn(
-          controller: _intro,
-          start: step,
-          end: (step + 0.45).clamp(0.0, 1.0),
-          offset: const Offset(0, 12),
-          child: _TxTile(
-            record: t,
-            localeTag: localeTag,
-            onTap: () => context.router.push(TransactionDetailRoute(id: t.id)),
-          ),
-        ),
-      );
+      rows.add((index: i, heading: null));
     }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -249,8 +235,6 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
                         title: l10n.txEmptyTitle,
                         body: l10n.txEmptyBody,
                       )
-                    // Built lazily: the ledger is the user's full history
-                    // now, not a 200-row page.
                     : ListView.builder(
                         physics: const BouncingScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(
@@ -260,7 +244,34 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
                           bottomSafe + AppSpacing.xxxl,
                         ),
                         itemCount: rows.length,
-                        itemBuilder: (_, i) => rows[i],
+                        itemBuilder: (_, i) {
+                          final row = rows[i];
+                          final heading = row.heading;
+                          if (heading != null) {
+                            return _sectionHeader(
+                              heading,
+                              topPad: row.index > 0,
+                            );
+                          }
+                          final t = items[row.index];
+                          final step = (0.1 + row.index * 0.05).clamp(
+                            0.0,
+                            0.55,
+                          );
+                          return FadeSlideIn(
+                            controller: _intro,
+                            start: step,
+                            end: (step + 0.45).clamp(0.0, 1.0),
+                            offset: const Offset(0, 12),
+                            child: _TxTile(
+                              record: t,
+                              localeTag: localeTag,
+                              onTap: () => context.router.push(
+                                TransactionDetailRoute(id: t.id),
+                              ),
+                            ),
+                          );
+                        },
                       ),
               ),
             ],

@@ -14,6 +14,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_theme.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/transfer_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_models.dart';
+import 'package:apsara_wallet_mobile/features/wallets/data/wallet_providers.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/features/wallets/presentation/screens/wallet_detail_screen.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_side_menu.dart';
@@ -84,6 +85,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 1400));
   }
+
+  testWidgets('Wallet detail stays on the selected wallet after a reorder', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    await tester.pumpWidget(wrapRouter(AppRouter()));
+    await settle(tester);
+    await tester.tap(find.text('ABA Bank').first);
+    await settle(tester);
+
+    final detail = find.byType(WalletDetailScreen);
+    final container = ProviderScope.containerOf(
+      tester.element(detail),
+      listen: false,
+    );
+    final wallets = await container.read(walletsProvider.future);
+    await container
+        .read(walletsProvider.notifier)
+        .reorder(wallets.reversed.toList());
+    await settle(tester);
+
+    expect(
+      find.descendant(of: detail, matching: find.text('ABA Bank')),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: detail, matching: find.text('Wing')),
+      findsNothing,
+    );
+  });
 
   testWidgets('Long-press-drag reorders the wallet list', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
