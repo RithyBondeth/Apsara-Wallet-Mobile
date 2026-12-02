@@ -12,6 +12,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/feedback/error_retry_state.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_providers.dart';
@@ -33,12 +34,12 @@ import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 import 'package:apsara_wallet_mobile/core/utils/date_formatter.dart';
 
 /// A single wallet/account: an emerald balance hero and the transactions
-/// recorded against it (live from [transactionsProvider], matched by name).
+/// recorded against its stable ID.
 @RoutePage()
 class WalletDetailScreen extends ConsumerStatefulWidget {
-  const WalletDetailScreen({super.key, required this.index});
+  const WalletDetailScreen({super.key, required this.walletId});
 
-  final int index;
+  final String walletId;
 
   @override
   ConsumerState<WalletDetailScreen> createState() => _WalletDetailScreenState();
@@ -221,53 +222,38 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
     final now = ref.watch(nowProvider);
     final bottomSafe = MediaQuery.of(context).padding.bottom;
 
-    final wallets = ref.watch(walletsProvider).valueOrNull ?? const [];
-    if (widget.index < 0 || widget.index >= wallets.length) {
-      return const Scaffold(body: SizedBox.shrink());
+    final walletState = ref.watch(walletsProvider);
+    final wallets = walletState.valueOrNull ?? const <Wallet>[];
+    final wallet = wallets.where((w) => w.id == widget.walletId).firstOrNull;
+    if (wallet == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.walletsTitle)),
+        body: walletState.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : walletState.hasError
+            ? ErrorRetryState(onRetry: () => ref.invalidate(walletsProvider))
+            : Center(child: Text(l10n.walletDetailMissing)),
+      );
     }
-    final wallet = wallets[widget.index];
-    final balance = ref.watch(walletBalancesProvider)[wallet.id];
+    final balance = ref.watch(walletBalancesProvider)[widget.walletId];
 
     final txs = (ref.watch(transactionsProvider).valueOrNull ?? [])
-        .where((t) => wallet.id != null && t.walletId == wallet.id)
+        .where((t) => t.walletId == widget.walletId)
         .toList();
 
     // Merge this wallet's transfers into the activity feed, sorted by date.
-    final transfers = wallet.id == null
-        ? const <ApiTransfer>[]
-        : (ref.watch(walletTransfersProvider(wallet.id!)).valueOrNull ??
-              const []);
+    final transfers =
+        ref.watch(walletTransfersProvider(widget.walletId)).valueOrNull ??
+        const [];
     final nameById = {
       for (final w in wallets)
         if (w.id != null) w.id!: w.name,
     };
-    final activity = <({DateTime date, Widget tile})>[
-      for (final t in txs)
-        (
-          date: t.date,
-          tile: _ActivityTile(
-            record: t,
-            localeTag: localeTag,
-            now: now,
-            onTap: () => context.router.push(TransactionDetailRoute(id: t.id)),
-          ),
-        ),
-      for (final tr in transfers)
-        (
-          date: tr.date,
-          tile: _TransferTile(
-            transfer: tr,
-            now: now,
-            outgoing: tr.fromWalletId == wallet.id,
-            counterparty:
-                nameById[tr.fromWalletId == wallet.id
-                    ? tr.toWalletId
-                    : tr.fromWalletId] ??
-                '',
-            localeTag: localeTag,
-          ),
-        ),
-    ]..sort((a, b) => b.date.compareTo(a.date));
+    final activity =
+        <({DateTime date, TransactionRecord? tx, ApiTransfer? transfer})>[
+          for (final t in txs) (date: t.date, tx: t, transfer: null),
+          for (final tr in transfers) (date: tr.date, tx: null, transfer: tr),
+        ]..sort((a, b) => b.date.compareTo(a.date));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -288,63 +274,107 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.xxl,
-                    AppSpacing.md,
-                    AppSpacing.xxl,
-                    bottomSafe + AppSpacing.xxxl,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FadeSlideIn(
-                        controller: _intro,
-                        start: 0.08,
-                        end: 0.5,
-                        child: _BalanceHero(
-                          wallet: wallet,
-                          balanceKhr: balance?.khr ?? wallet.balanceKhr,
-                          balanceUsd: balance?.usd ?? wallet.balanceUsd,
-                          kindLabel: _kindLabel(context, wallet.kind),
-                          balanceLabel: l10n.walletBalanceLabel,
-                          primaryLabel: l10n.walletCardPrimaryBadge,
-                        ),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.xxl,
+                        AppSpacing.md,
+                        AppSpacing.xxl,
+                        bottomSafe + AppSpacing.xxxl,
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      FadeSlideIn(
-                        controller: _intro,
-                        start: 0.18,
-                        end: 0.6,
-                        child: Text(
-                          l10n.walletRecentActivity,
-                          style: AppFont.titleMedium.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                FadeSlideIn(
+                                  controller: _intro,
+                                  start: 0.08,
+                                  end: 0.5,
+                                  child: _BalanceHero(
+                                    wallet: wallet,
+                                    balanceKhr:
+                                        balance?.khr ?? wallet.balanceKhr,
+                                    balanceUsd:
+                                        balance?.usd ?? wallet.balanceUsd,
+                                    kindLabel: _kindLabel(context, wallet.kind),
+                                    balanceLabel: l10n.walletBalanceLabel,
+                                    primaryLabel: l10n.walletCardPrimaryBadge,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xxl),
+                                FadeSlideIn(
+                                  controller: _intro,
+                                  start: 0.18,
+                                  end: 0.6,
+                                  child: Text(
+                                    l10n.walletRecentActivity,
+                                    style: AppFont.titleMedium.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                if (activity.isEmpty)
+                                  FadeSlideIn(
+                                    controller: _intro,
+                                    start: 0.24,
+                                    end: 0.7,
+                                    child: _EmptyActivity(
+                                      label: l10n.walletNoActivity,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (activity.isEmpty)
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.24,
-                          end: 0.7,
-                          child: _EmptyActivity(label: l10n.walletNoActivity),
-                        )
-                      else
-                        for (var i = 0; i < activity.length; i++) ...[
-                          if (i > 0) const SizedBox(height: AppSpacing.md),
-                          FadeSlideIn(
-                            controller: _intro,
-                            start: (0.24 + i * 0.06).clamp(0.0, 0.7),
-                            end: (0.64 + i * 0.06).clamp(0.0, 1.0),
-                            child: activity[i].tile,
+                          SliverList.separated(
+                            itemCount: activity.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (_, i) {
+                              final row = activity[i];
+                              final tx = row.tx;
+                              final Widget tile;
+                              if (tx != null) {
+                                tile = _ActivityTile(
+                                  record: tx,
+                                  localeTag: localeTag,
+                                  now: now,
+                                  onTap: () => context.router.push(
+                                    TransactionDetailRoute(id: tx.id),
+                                  ),
+                                );
+                              } else {
+                                final transfer = row.transfer!;
+                                final outgoing =
+                                    transfer.fromWalletId == widget.walletId;
+                                final counterpartyId = outgoing
+                                    ? transfer.toWalletId
+                                    : transfer.fromWalletId;
+                                tile = _TransferTile(
+                                  transfer: transfer,
+                                  now: now,
+                                  outgoing: outgoing,
+                                  counterparty: nameById[counterpartyId] ?? '',
+                                  localeTag: localeTag,
+                                );
+                              }
+                              return FadeSlideIn(
+                                controller: _intro,
+                                start: (0.24 + i * 0.06).clamp(0.0, 0.7),
+                                end: (0.64 + i * 0.06).clamp(0.0, 1.0),
+                                child: tile,
+                              );
+                            },
                           ),
                         ],
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

@@ -147,7 +147,7 @@ class _FakeRecurringNotifier extends RecurringNotifier {
   }
 
   @override
-  Future<void> edit(RecurringRule rule) async {
+  Future<void> edit(RecurringRule rule, {required bool reschedule}) async {
     final i = _items.indexWhere((r) => r.id == rule.id);
     if (i >= 0) _items[i] = rule;
     state = AsyncData([..._items]);

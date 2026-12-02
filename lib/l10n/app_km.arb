@@ -550,6 +550,7 @@
   "rateSend": "ផ្ញើមតិយោបល់",
 
   "walletsTitle": "កាបូប",
+  "walletDetailMissing": "កាបូបនេះលែងមានទៀតហើយ។",
   "walletsCountTotal": "សរុប {count}",
   "@walletsCountTotal": {
     "placeholders": { "count": { "type": "int" } }

@@ -1587,6 +1587,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletsTitle => 'Wallets';
 
   @override
+  String get walletDetailMissing => 'This wallet is no longer available.';
+
+  @override
   String walletsCountTotal(int count) {
     return '$count total';
   }

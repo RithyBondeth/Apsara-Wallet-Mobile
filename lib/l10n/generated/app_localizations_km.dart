@@ -1590,6 +1590,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String get walletsTitle => 'កាបូប';
 
   @override
+  String get walletDetailMissing => 'កាបូបនេះលែងមានទៀតហើយ។';
+
+  @override
   String walletsCountTotal(int count) {
     return 'សរុប $count';
   }

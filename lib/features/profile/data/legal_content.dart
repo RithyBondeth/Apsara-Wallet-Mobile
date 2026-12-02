@@ -29,8 +29,8 @@ class LegalDocument {
 /// contractual documents (not short UI labels), so keeping each language's
 /// full text as one block is far more readable and reviewable than dozens of
 /// ARB keys. Pass the active language code (`en` / `km`) — resolve it with
-/// `Localizations.localeOf(context).languageCode`. Update the `_lastUpdated*`
-/// stamps whenever the text changes.
+/// `Localizations.localeOf(context).languageCode`. Update the matching web
+/// document and its date whenever the text changes.
 class LegalContent {
   LegalContent._();
 
@@ -129,7 +129,7 @@ class LegalContent {
   );
 
   static final LegalDocument _privacyEn = LegalDocument(
-    lastUpdated: _lastUpdatedEn,
+    lastUpdated: '2 December 2026',
     intro:
         'Your privacy matters to us. This Privacy Policy explains what '
         'information $_app collects, how it is used, and the choices you '
@@ -138,13 +138,15 @@ class LegalContent {
       const LegalSection(
         heading: '1. Information We Collect',
         paragraphs: [
-          'Account information: your name, email address and phone number, '
-              'provided when you register.',
-          'Financial records you create: transactions, wallets, budgets, '
-              'savings goals and categories that you enter into the app.',
+          'Cloud account information: the name, email address and phone '
+              'number you provide. If you use Google or Telegram to sign in, we '
+              'store the provider, its account identifier and the profile '
+              'details it shares with us.',
+          'Cloud financial records: transactions, transfers, wallets, '
+              'budgets, savings goals, recurring rules and categories you create '
+              'in a cloud account.',
           'Device information: basic technical data (such as app version and '
-              'device type) used to keep the app secure and working '
-              'correctly.',
+              'device type) used to keep the app secure and working correctly.',
         ],
       ),
       const LegalSection(
@@ -159,9 +161,9 @@ class LegalContent {
       const LegalSection(
         heading: '3. Data Security',
         paragraphs: [
-          'Your credentials are stored using industry-standard hashing, and '
-              'sensitive data on your device can be protected with a PIN or '
-              'biometric lock that you control.',
+          'We store cloud account passwords as hashes. Device-only financial '
+              'records are encrypted on your device. You can protect access to '
+              'the app with a PIN and optional biometric unlock.',
           'While we take reasonable measures to protect your data, no method '
               'of transmission or storage is completely secure.',
         ],
@@ -169,17 +171,22 @@ class LegalContent {
       const LegalSection(
         heading: '4. On-Device Processing',
         paragraphs: [
-          'Features such as receipt scanning and spending insights run on '
-              'your device wherever possible, so your raw data stays with '
-              'you.',
+          'Choose “Use on this device” to keep your financial records on '
+              'that device without creating an account. Device-only records and '
+              'cloud records are stored separately.',
+          'Receipt text recognition and spending insights run on your device '
+              'in both modes.',
         ],
       ),
       const LegalSection(
         heading: '5. Your Choices and Rights',
         paragraphs: [
-          'You can view and edit your profile, export your transactions, and '
-              'request deletion of your account and associated data at any '
-              'time from within the app.',
+          'You can view and edit your profile, export your transactions as '
+              'CSV and delete your cloud account from within the app.',
+          'For device-only records, open Profile → Device backup & restore '
+              'to save or restore an encrypted backup. You choose where to save '
+              'the file and use a passphrase to protect it. You need both the '
+              'file and its passphrase to restore your records.',
           'You can control notification permissions and app-lock settings on '
               'your device.',
         ],
@@ -187,9 +194,13 @@ class LegalContent {
       const LegalSection(
         heading: '6. Data Retention',
         paragraphs: [
-          'We retain your information for as long as your account is active. '
-              'When you delete your account, we remove your personal data '
+          'We keep cloud account information while your account is active. '
+              'When you delete your cloud account, we remove your personal data '
               'except where retention is required by law.',
+          'To erase device-only records from the app, go to Profile → '
+              'Security → Delete device data. Uninstalling the app or clearing '
+              'its data can erase those records. Backups you exported remain '
+              'wherever you saved them.',
         ],
       ),
       const LegalSection(
@@ -292,9 +303,9 @@ class LegalContent {
   );
 
   static final LegalDocument _privacyKm = LegalDocument(
-    lastUpdated: _lastUpdatedKm,
+    lastUpdated: '២ ធ្នូ ២០២៦',
     intro:
-        'ឯកជនភាពរបស់អ្នកមានសារៈសំខាន់សម្រាប់យើង។ គោលការណ៍ឯកជនភាពនេះពន្យល់អំពី '
+        'ឯកជនភាពរបស់អ្នកមានសារៈសំខាន់សម្រាប់យើង។ គោលការណ៍ឯកជនភាពនេះពន្យល់អំពី'
         'ព័ត៌មានអ្វីខ្លះដែល $_app ប្រមូល របៀបប្រើប្រាស់វា '
         'និងជម្រើសដែលអ្នកមាន។ យើងប្រមូលតែអ្វីដែលចាំបាច់សម្រាប់ដំណើរការ'
         'សេវាកម្មប៉ុណ្ណោះ។',
@@ -302,13 +313,16 @@ class LegalContent {
       const LegalSection(
         heading: '១. ព័ត៌មានដែលយើងប្រមូល',
         paragraphs: [
-          'ព័ត៌មានគណនី៖ ឈ្មោះ អាសយដ្ឋានអ៊ីមែល និងលេខទូរស័ព្ទរបស់អ្នក '
-              'ដែលបានផ្ដល់ពេលអ្នកចុះឈ្មោះ។',
-          'កំណត់ត្រាហិរញ្ញវត្ថុដែលអ្នកបង្កើត៖ ប្រតិបត្តិការ កាបូប ថវិកា '
-              'គោលដៅសន្សំ និងប្រភេទដែលអ្នកបញ្ចូលក្នុងកម្មវិធី។',
-          'ព័ត៌មានឧបករណ៍៖ ទិន្នន័យបច្ចេកទេសមូលដ្ឋាន '
-              '(ដូចជាកំណែកម្មវិធី និងប្រភេទឧបករណ៍) '
-              'ដែលប្រើដើម្បីរក្សាកម្មវិធីឱ្យមានសុវត្ថិភាព និងដំណើរការត្រឹមត្រូវ។',
+          'ព័ត៌មានគណនីក្លោដ៖ ឈ្មោះ អាសយដ្ឋានអ៊ីមែល '
+              'និងលេខទូរស័ព្ទដែលអ្នកផ្ដល់។ បើអ្នកចូលតាម Google ឬ Telegram '
+              'យើងរក្សាទុកឈ្មោះសេវានោះ លេខសម្គាល់គណនី '
+              'និងព័ត៌មានប្រវត្តិរូបដែលសេវានោះចែករំលែកជាមួយយើង។',
+          'កំណត់ត្រាហិរញ្ញវត្ថុក្នុងគណនីក្លោដ៖ ប្រតិបត្តិការ ការផ្ទេរ កាបូប '
+              'ថវិកា គោលដៅសន្សំ ការកំណត់ប្រតិបត្តិការកើតឡើងដដែលៗ '
+              'និងប្រភេទដែលអ្នកបង្កើតក្នុងគណនីក្លោដ។',
+          'ព័ត៌មានឧបករណ៍៖ ទិន្នន័យបច្ចេកទេសមូលដ្ឋាន (ដូចជាកំណែកម្មវិធី '
+              'និងប្រភេទឧបករណ៍) ដែលប្រើដើម្បីរក្សាកម្មវិធីឱ្យមានសុវត្ថិភាព '
+              'និងដំណើរការត្រឹមត្រូវ។',
         ],
       ),
       const LegalSection(
@@ -324,30 +338,35 @@ class LegalContent {
       const LegalSection(
         heading: '៣. សុវត្ថិភាពទិន្នន័យ',
         paragraphs: [
-          'ព័ត៌មានសម្ងាត់របស់អ្នកត្រូវបានរក្សាទុកដោយប្រើ hashing '
-              'តាមស្តង់ដារឧស្សាហកម្ម '
-              'ហើយទិន្នន័យរសើបនៅលើឧបករណ៍របស់អ្នកអាចត្រូវបានការពារ '
-              'ដោយលេខសម្ងាត់ (PIN) ឬការចាក់សោជីវមាត្រ ដែលអ្នកគ្រប់គ្រង។',
+          'យើងរក្សាទុកពាក្យសម្ងាត់គណនីក្លោដជាតម្លៃហាស (hash)។ '
+              'កំណត់ត្រាហិរញ្ញវត្ថុដែលរក្សាទុកតែលើឧបករណ៍ត្រូវបានអ៊ិនគ្រីប។ '
+              'អ្នកអាចការពារការចូលប្រើកម្មវិធីដោយលេខសម្ងាត់ (PIN) '
+              'និងជ្រើសបើកការដោះសោដោយជីវមាត្រ។',
           'ខណៈពេលដែលយើងចាត់វិធានការសមហេតុផលដើម្បីការពារទិន្នន័យរបស់អ្នក '
-              'គ្មានវិធីសាស្ត្របញ្ជូន ឬរក្សាទុកណាមួយ '
-              'មានសុវត្ថិភាពពេញលេញនោះឡើយ។',
+              'គ្មានវិធីសាស្ត្របញ្ជូន ឬរក្សាទុកណាមួយ មានសុវត្ថិភាពពេញលេញនោះឡើយ។',
         ],
       ),
       const LegalSection(
         heading: '៤. ការដំណើរការនៅលើឧបករណ៍',
         paragraphs: [
-          'មុខងារដូចជាការស្កេនវិក្កយបត្រ និងការយល់ដឹងអំពីការចំណាយ '
-              'ដំណើរការនៅលើឧបករណ៍របស់អ្នកតាមដែលអាចធ្វើទៅបាន '
-              'ដូច្នេះទិន្នន័យដើមរបស់អ្នកនៅជាមួយអ្នក។',
+          'ជ្រើស «ប្រើនៅលើឧបករណ៍នេះ» '
+              'ដើម្បីរក្សាទុកកំណត់ត្រាហិរញ្ញវត្ថុលើឧបករណ៍នោះដោយមិនចាំបាច់បង្កើតគណនី។ '
+              'កំណត់ត្រាលើឧបករណ៍ '
+              'និងកំណត់ត្រាក្នុងគណនីក្លោដត្រូវបានរក្សាទុកដាច់ដោយឡែកពីគ្នា។',
+          'ការស្គាល់អត្ថបទក្នុងវិក្កយបត្រ '
+              'និងការវិភាគការចំណាយដំណើរការនៅលើឧបករណ៍របស់អ្នកក្នុងរបៀបប្រើទាំងពីរ។',
         ],
       ),
       const LegalSection(
         heading: '៥. ជម្រើស និងសិទ្ធិរបស់អ្នក',
         paragraphs: [
-          'អ្នកអាចមើល និងកែសម្រួលប្រវត្តិរូបរបស់អ្នក '
-              'នាំចេញប្រតិបត្តិការរបស់អ្នក '
-              'និងស្នើសុំលុបគណនី និងទិន្នន័យពាក់ព័ន្ធរបស់អ្នកនៅពេលណាក៏បាន '
-              'ពីក្នុងកម្មវិធី។',
+          'អ្នកអាចមើល និងកែសម្រួលប្រវត្តិរូប នាំចេញប្រតិបត្តិការជា CSV '
+              'និងលុបគណនីក្លោដពីក្នុងកម្មវិធី។',
+          'សម្រាប់កំណត់ត្រាលើឧបករណ៍ សូមទៅ ប្រវត្តិរូប → បម្រុងទុក '
+              'និងស្ដារទិន្នន័យ ដើម្បីរក្សាទុក '
+              'ឬស្ដារច្បាប់បម្រុងដែលបានអ៊ិនគ្រីប។ អ្នកជ្រើសកន្លែងរក្សាទុកឯកសារ '
+              'និងប្រើឃ្លាសម្ងាត់ដើម្បីការពារវា។ អ្នកត្រូវការទាំងឯកសារ '
+              'និងឃ្លាសម្ងាត់ដើម្បីស្ដារកំណត់ត្រា។',
           'អ្នកអាចគ្រប់គ្រងការអនុញ្ញាតការជូនដំណឹង '
               'និងការកំណត់ចាក់សោកម្មវិធីនៅលើឧបករណ៍របស់អ្នក។',
         ],
@@ -355,10 +374,13 @@ class LegalContent {
       const LegalSection(
         heading: '៦. ការរក្សាទុកទិន្នន័យ',
         paragraphs: [
-          'យើងរក្សាទុកព័ត៌មានរបស់អ្នករយៈពេលដរាបណាគណនីរបស់អ្នកនៅសកម្ម។ '
-              'ពេលអ្នកលុបគណនីរបស់អ្នក '
-              'យើងនឹងលុបទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកចេញ '
+          'យើងរក្សាទុកព័ត៌មានគណនីក្លោដ ដរាបណាគណនីរបស់អ្នកនៅសកម្ម។ '
+              'ពេលអ្នកលុបគណនីក្លោដ យើងលុបទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក '
               'លើកលែងតែករណីដែលច្បាប់តម្រូវឱ្យរក្សាទុក។',
+          'ដើម្បីលុបកំណត់ត្រាលើឧបករណ៍ពីក្នុងកម្មវិធី សូមទៅ ប្រវត្តិរូប → '
+              'សុវត្ថិភាព → លុបទិន្នន័យលើឧបករណ៍។ ការលុបកម្មវិធី '
+              'ឬសម្អាតទិន្នន័យកម្មវិធីអាចលុបកំណត់ត្រាទាំងនោះ។ '
+              'ច្បាប់បម្រុងដែលអ្នកបាននាំចេញនៅតែមាននៅទីតាំងដែលអ្នកបានរក្សាទុក។',
         ],
       ),
       const LegalSection(

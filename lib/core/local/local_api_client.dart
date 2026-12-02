@@ -9,6 +9,10 @@ import 'local_store.dart';
 class LocalApiClient extends ApiClient {
   LocalApiClient(this.store) : super(Dio());
   final LocalStore store;
+
+  Future<List<Row>> fetchTransactionHistory() =>
+      store.transaction(LocalLedger.transactionHistory, write: false);
+
   Future<ApiResponse<T>> _request<T>(
     String method,
     String path, {

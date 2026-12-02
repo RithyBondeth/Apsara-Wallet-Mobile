@@ -18,6 +18,7 @@ import 'package:apsara_wallet_mobile/core/storages/json_cache.dart';
 import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/auth/data/auth_repository.dart';
+import 'package:apsara_wallet_mobile/features/transactions/data/transaction_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_providers.dart';
 
 class _NoNetwork extends ApiClient {
@@ -309,6 +310,66 @@ void main() {
       expect(s['wallets'][0]['balanceKhr'], 100000 - ts.length * 100);
     },
   );
+
+  test(
+    'sending an unchanged due date preserves the device rule anchor',
+    () async {
+      final w = await wallet();
+      final rule = await post('/recurring', {
+        'title': 'Rent',
+        'walletId': w['id'],
+        'categoryId': await category(),
+        'amountKhr': 100,
+        'type': 'expense',
+        'frequency': 'monthly',
+        'nextDue': reportingMidnight(DateTime(2027, 1, 31)).toIso8601String(),
+      });
+      final february = reportingMidnight(DateTime(2027, 2, 28));
+      await store.transaction((state) {
+        LocalLedger.find(state, 'recurring', rule['id'])['nextDue'] = february
+            .toIso8601String();
+      });
+
+      final edited = await api.patch<Row>(
+        '/recurring/${rule['id']}',
+        data: {'amountKhr': 200, 'nextDue': '2027-02-28T00:00:00+07:00'},
+      );
+      expect(edited.data?['anchorDay'], 31);
+      final rescheduled = await api.patch<Row>(
+        '/recurring/${rule['id']}',
+        data: {'nextDue': '2027-03-15T00:00:00+07:00'},
+      );
+      expect(rescheduled.data?['anchorDay'], 15);
+    },
+  );
+
+  test('device history reads more than 10,000 rows in one snapshot', () async {
+    final w = await wallet();
+    final template = await tx(w);
+    await store.transaction((state) {
+      state['transactions'] = [
+        for (var i = 0; i <= 10000; i++)
+          {
+            ...template,
+            'id': '00000000-0000-4000-8000-${i.toString().padLeft(12, '0')}',
+            'date': DateTime.utc(2026, 1, 1, 0, 0, i).toIso8601String(),
+          },
+      ];
+    });
+    var reads = 0;
+    final countedStore = LocalStore(
+      file: () async {
+        reads++;
+        return file;
+      },
+      key: (_) async => key,
+    );
+
+    final rows = await TransactionApi(LocalApiClient(countedStore)).fetchRaw();
+    expect(rows, hasLength(10001));
+    expect(rows.last['date'], '2026-01-01T00:00:00.000Z');
+    expect(reads, 1);
+  });
   test(
     'categories, goals, notification reads and wallet ordering persist',
     () async {

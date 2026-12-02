@@ -50,7 +50,8 @@ class StorageKeys {
   // ==================================================
   // CACHE
   // ==================================================
-  static const String cachedTransactions = 'cached_transactions';
+  static const String cachedTransactions = 'cached_transactions_v2';
+  static const String legacyCachedTransactions = 'cached_transactions';
   static const String cachedWallets = 'cached_wallets';
   static const String cachedCategories = 'cached_categories';
   static const String cachedBudget = 'cached_budget';

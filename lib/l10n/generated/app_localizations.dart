@@ -2966,6 +2966,12 @@ abstract class AppLocalizations {
   /// **'Wallets'**
   String get walletsTitle;
 
+  /// No description provided for @walletDetailMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet is no longer available.'**
+  String get walletDetailMissing;
+
   /// No description provided for @walletsCountTotal.
   ///
   /// In en, this message translates to:

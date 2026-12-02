@@ -13,6 +13,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/core/utils/uuid_generator.dart';
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'package:apsara_wallet_mobile/features/recurring/data/recurring_providers.dart';
 import 'package:apsara_wallet_mobile/features/recurring/data/recurring_rule.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_categories.dart';
@@ -84,7 +85,7 @@ class _RecurringScreenState extends ConsumerState<RecurringScreen>
         _snack(l10n.recurringDeleted, undo: () => notifier.add(initial));
       } else if (result.rule != null) {
         if (initial != null) {
-          await notifier.edit(result.rule!);
+          await notifier.edit(result.rule!, reschedule: result.reschedule);
           if (!mounted) return;
           _snack(l10n.recurringUpdated);
         } else {
@@ -366,7 +367,9 @@ class _RuleCard extends StatelessWidget {
     final l10n = context.l10n;
     final localeTag = Localizations.localeOf(context).toString();
     final amountColor = rule.isIncome ? AppColors.income : AppColors.expense;
-    final dueLabel = DateFormat.MMMd(localeTag).format(rule.nextDue);
+    final dueLabel = DateFormat.MMMd(
+      localeTag,
+    ).format(reportingDate(rule.nextDue));
     return PressScale(
       onTap: onTap,
       pressedScale: 0.99,
@@ -424,11 +427,13 @@ class _RuleCard extends StatelessWidget {
 
 /// Result of the add/edit sheet: a rule to save/add, or a delete request.
 class _SheetResult {
-  const _SheetResult.save(this.rule) : delete = false;
-  const _SheetResult.remove() : rule = null, delete = true;
+  const _SheetResult.save(this.rule, {required this.reschedule})
+    : delete = false;
+  const _SheetResult.remove() : rule = null, delete = true, reschedule = false;
 
   final RecurringRule? rule;
   final bool delete;
+  final bool reschedule;
 }
 
 class _AddButton extends StatelessWidget {
@@ -536,6 +541,7 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
   ETransactionType _type = ETransactionType.expense;
   ERecurrenceFrequency _frequency = ERecurrenceFrequency.monthly;
   DateTime _startDate = DateTime.now();
+  bool _reschedule = false;
   TxCategory? _expenseCategory;
   TxCategory? _incomeCategory;
   late Wallet _wallet = widget.wallets.first;
@@ -609,12 +615,15 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
   Future<void> _pickDate() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: _startDate,
+      initialDate: reportingDate(_startDate),
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
     if (date == null || !mounted) return;
-    setState(() => _startDate = date);
+    setState(() {
+      _startDate = reportingMidnight(date);
+      _reschedule = true;
+    });
   }
 
   void _save() {
@@ -634,7 +643,9 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
           type: _type,
           frequency: _frequency,
           nextDue: _startDate,
+          note: widget.initial?.note,
         ),
+        reschedule: _reschedule,
       ),
     );
   }
@@ -645,7 +656,7 @@ class _AddRecurringSheetState extends State<_AddRecurringSheet> {
     final keyboard = MediaQuery.of(context).viewInsets.bottom;
     final dateLabel = DateFormat.yMMMd(
       Localizations.localeOf(context).toString(),
-    ).format(_startDate);
+    ).format(reportingDate(_startDate));
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(

@@ -69,7 +69,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
     await _reload();
   }
 
-  Future<void> edit(RecurringRule rule) async {
+  Future<void> edit(RecurringRule rule, {required bool reschedule}) async {
     final (walletId, categoryId) = await _resolveIds(rule);
     final ok = await _api.update(
       id: rule.id,
@@ -79,7 +79,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
       amountKhr: rule.amountKhr,
       type: rule.type,
       frequency: rule.frequency,
-      nextDue: rule.nextDue,
+      nextDue: reschedule ? rule.nextDue : null,
       note: rule.note,
     );
     if (!ok) throw StateError('recurring-update-failed');
