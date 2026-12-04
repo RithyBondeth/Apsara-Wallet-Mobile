@@ -1,8 +1,47 @@
-# Apsara Wallet
+<div align="center">
 
-Personal finance app for Cambodia: track spending across KHR and USD wallets,
-set budgets and savings goals, scan receipts, and get spending insights.
-Flutter, backed by the [Apsara Wallet API](../Apsara-Wallet-API).
+# Apsara Wallet — Mobile
+
+**A personal finance app for Cambodia: track spending across KHR and USD wallets, set budgets and savings goals, scan receipts, and get spending insights.**
+
+![Dart](https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Riverpod](https://img.shields.io/badge/Riverpod-0175C2?style=for-the-badge&logo=flutter&logoColor=white)
+
+</div>
+
+---
+
+## Overview
+
+Apsara Wallet is a cross-platform Flutter app for iOS and Android that helps people in Cambodia manage their money in both riel (KHR) and US dollars. It is backed by the [Apsara Wallet API](https://github.com/RithyBondeth/Apsara-Wallet-API) and is fully localized in English and Khmer.
+
+## Features
+
+- **KHR and USD wallets,** reordering, and transfers between wallets.
+- **Transactions:** add and edit, categories, and CSV export.
+- **Budgets, savings goals, and recurring transactions.**
+- **Receipt scanning:** on-device OCR (Apple Vision on iOS, ML Kit on Android) that turns a receipt into a transaction.
+- **Analytics and insights:** donut and line charts, daily trends, category breakdowns, and rule-based spending insights.
+- **In-app notifications** inbox.
+- **App lock:** PIN and biometric unlock.
+- **Deep links** (`apsarawallet://` and Universal Links / App Links) for password reset.
+- **Profile:** settings, security and privacy, legal documents, and help and feedback.
+- **English and Khmer localization,** with offline caching and crash reporting through Sentry.
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | Flutter 3.44, Dart |
+| State management | Riverpod |
+| Navigation | auto_route |
+| Networking | Dio, with auth, retry, and logging interceptors |
+| Storage | Secure storage, shared preferences, JSON cache |
+| OCR | Apple Vision (iOS), Google ML Kit (Android) |
+| Monitoring | Sentry |
+| Localization | Flutter gen-l10n (ARB) |
+| CI | GitHub Actions (tests, golden tests, Android and iOS builds) |
 
 Bundle ID on both platforms: `com.apsarawallet.app`.
 
@@ -16,6 +55,8 @@ Bundle ID on both platforms: `com.apsarawallet.app`.
 ## Run it locally
 
 ```bash
+git clone https://github.com/RithyBondeth/Apsara-Wallet-Mobile.git
+cd Apsara-Wallet-Mobile
 flutter pub get
 flutter gen-l10n                                   # generates lib/l10n/generated/
 dart run build_runner build --delete-conflicting-outputs   # auto_route → app_routes.gr.dart
@@ -52,7 +93,7 @@ on-device wallet opens offline, and its data stays on the device. Cloud users
 can register or sign in with email and password. Android and macOS also
 show Google and Telegram when those providers are configured on the API.
 The app uses the system browser, and provider secrets are stored on the API.
-See the [API configuration](https://github.com/RithyBondeth/Apsara-Wallet-API/blob/develop/README.md#google-and-telegram-sign-in).
+See the [API configuration](https://github.com/RithyBondeth/Apsara-Wallet-API/blob/main/README.md#google-and-telegram-sign-in).
 
 ## Project layout
 
@@ -216,6 +257,18 @@ reporting, the upload keystore, and building the App Bundle / IPA.
 
 ## Related
 
-- [Apsara-Wallet-API](../Apsara-Wallet-API) — NestJS backend
-- [Apsara-Wallet-Web](../Apsara-Wallet-Web) — marketing site and the store
+- [Apsara-Wallet-API](https://github.com/RithyBondeth/Apsara-Wallet-API) — NestJS backend
+- [Apsara-Wallet-Web](https://github.com/RithyBondeth/Apsara-Wallet-Web) — marketing site and the store
   compliance pages (`/privacy`, `/terms`, `/delete-account`, `/support`)
+
+## Author
+
+**Rithy Bondeth** — Full Stack Developer & AI Engineer
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-0A0A0A?style=for-the-badge&logo=vercel&logoColor=white)](https://bondeth.dev)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/RithyBondeth)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/rithy-bondeth-484073282/)
+
+## License
+
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for details.
