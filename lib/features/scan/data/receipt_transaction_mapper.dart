@@ -29,6 +29,7 @@ class ReceiptTransactionMapper {
     required String id,
     required String walletName,
     String? walletId,
+    double khrPerUsd = 4100,
     required DateTime date,
     required String fallbackTitle,
   }) {
@@ -40,7 +41,11 @@ class ReceiptTransactionMapper {
       walletName: walletName,
       walletId: walletId,
       date: date,
-      amountKhr: CurrencyConverter.toKhr(receipt.total, receipt.currency),
+      amountKhr: CurrencyConverter.toKhr(
+        receipt.total,
+        receipt.currency,
+        khrPerUsd: khrPerUsd,
+      ),
       type: ETransactionType.expense,
       note: receipt.location,
     );

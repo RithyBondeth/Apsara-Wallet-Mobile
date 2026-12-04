@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/fx_rate_provider.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:camera/camera.dart';
@@ -68,6 +69,9 @@ class _ScanReceiptScreenState extends ConsumerState<ScanReceiptScreen>
   _ScanPhase _phase = _ScanPhase.capture;
   bool _flashOn = false;
   ScannedReceipt _receipt = ScannedReceipt.empty();
+  String? _requestId;
+  double? _saveRate;
+  DateTime? _saveDate;
 
   @override
   void initState() {
@@ -188,6 +192,9 @@ class _ScanReceiptScreenState extends ConsumerState<ScanReceiptScreen>
       if (!mounted) return;
       setState(() {
         _receipt = receipt;
+        _requestId = null;
+        _saveRate = null;
+        _saveDate = null;
         _phase = _ScanPhase.review;
       });
       _reveal.forward(from: 0);
@@ -235,14 +242,17 @@ class _ScanReceiptScreenState extends ConsumerState<ScanReceiptScreen>
     // picker, so it lands in the user's first real wallet (the provider also
     // falls back to the first wallet if the name doesn't resolve).
     final wallets = ref.read(walletsProvider).valueOrNull ?? const [];
+    final rate = _saveRate ?? ref.read<double>(khrPerUsdProvider);
+    _saveRate = rate;
     final record = ReceiptTransactionMapper.toTransaction(
       receipt,
-      id: UuidGenerator.generate(),
+      id: _requestId ??= UuidGenerator.generate(),
       walletName: wallets.isNotEmpty ? wallets.first.name : '',
       walletId: wallets.isNotEmpty ? wallets.first.id : null,
+      khrPerUsd: rate,
       // The printed date when OCR recognised one; a receipt scanned days
       // later should land on the day it was paid, not the day it was scanned.
-      date: receipt.date ?? DateTime.now(),
+      date: receipt.date ?? (_saveDate ??= DateTime.now()),
       fallbackTitle: receipt.category == ReceiptCategory.uncategorised
           ? context.l10n.receiptFallbackTitle
           : receipt.category.labelOf(context.l10n),

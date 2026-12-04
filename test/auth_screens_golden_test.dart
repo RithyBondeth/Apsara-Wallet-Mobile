@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,24 @@ Future<void> _precache(WidgetTester tester, List<String> assets) async {
 }
 
 void main() {
+  test('iOS sign-in does not load social providers', () async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWith(
+          (_) => throw StateError('iOS should not request social providers'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(
+      await container.read(enabledSocialProvidersProvider.future),
+      isEmpty,
+    );
+  });
+
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });

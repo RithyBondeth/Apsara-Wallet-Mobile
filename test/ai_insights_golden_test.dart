@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:auto_route/auto_route.dart';
@@ -34,7 +35,10 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(
       ProviderScope(
-        overrides: sampleLedgerOverrides(),
+        overrides: [
+          nowProvider.overrideWithValue(DateTime(2024, 5, 20, 9)),
+          ...sampleLedgerOverrides(),
+        ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
@@ -62,7 +66,10 @@ void main() {
     final router = AppRouter();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: sampleLedgerOverrides(),
+        overrides: [
+          nowProvider.overrideWithValue(DateTime(2024, 5, 20, 9)),
+          ...sampleLedgerOverrides(),
+        ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

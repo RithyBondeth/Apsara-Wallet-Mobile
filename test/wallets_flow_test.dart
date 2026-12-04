@@ -24,6 +24,8 @@ import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 
 /// Records transfer creates so the flow can be asserted without the network.
 class _FakeTransferApi implements TransferApi {
+  final requestIds = <String?>[];
+  final dates = <DateTime>[];
   bool created = false;
   int? amount;
   String? toWalletId;
@@ -33,12 +35,16 @@ class _FakeTransferApi implements TransferApi {
 
   @override
   Future<bool> create({
+    String? requestId,
     required String fromWalletId,
     required String toWalletId,
     required int amountKhr,
     required DateTime date,
     String? note,
   }) async {
+    requestIds.add(requestId);
+    dates.add(date);
+    if (requestIds.length == 1) return false;
     created = true;
     amount = amountKhr;
     this.toWalletId = toWalletId;
@@ -181,7 +187,9 @@ void main() {
     );
   });
 
-  testWidgets('Transfer sheet moves money to another wallet', (tester) async {
+  testWidgets('Transfer sheet retries the same save after failure', (
+    tester,
+  ) async {
     final fake = _FakeTransferApi();
     // Wallets need real ids for a transfer; the UI-sample wallets have none.
     final main = Wallet(
@@ -235,14 +243,21 @@ void main() {
     final amountField = find.byWidgetPredicate(
       (w) => w is TextField && w.decoration?.hintText == '0',
     );
-    await tester.enterText(amountField, '25000');
+    await tester.enterText(amountField, '២៥០០០');
     await tester.pump();
 
     await tester.tap(find.widgetWithText(PrimaryButton, 'Transfer'));
     await tester.pumpAndSettle();
 
+    expect(fake.created, isFalse);
+    expect(fake.requestIds.single, isNotEmpty);
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Transfer'));
+    await tester.pumpAndSettle();
+
     expect(fake.created, isTrue);
     expect(fake.amount, 25000);
+    expect(fake.requestIds.last, fake.requestIds.first);
+    expect(fake.dates.last, fake.dates.first);
   });
 
   testWidgets('Tapping a wallet opens its detail with that account activity', (

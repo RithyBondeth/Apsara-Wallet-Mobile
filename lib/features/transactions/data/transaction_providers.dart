@@ -113,6 +113,7 @@ class TransactionsNotifier extends AsyncNotifier<List<TransactionRecord>> {
     }
 
     final ok = await _api.create(
+      requestId: record.id,
       title: record.title,
       walletId: wallet.id!,
       categoryId: categoryId,

@@ -272,12 +272,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                         children: [
                           SettingsTile(
                             icon: LucideIcons.bell,
-                            title: context.l10n.settingsPushNotifications,
+                            title: context.l10n.settingsUnreadBadge,
                             iconColor: AppColors.warning,
                             showChevron: false,
                             trailing: _Toggle(
-                              value: notif.push,
-                              onChanged: notifCtrl.setPush,
+                              value: notif.showUnreadBadge,
+                              onChanged: notifCtrl.setShowUnreadBadge,
                             ),
                           ),
                           SettingsTile(

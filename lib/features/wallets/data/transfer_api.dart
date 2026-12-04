@@ -48,6 +48,7 @@ class TransferApi {
   }
 
   Future<bool> create({
+    String? requestId,
     required String fromWalletId,
     required String toWalletId,
     required int amountKhr,
@@ -57,6 +58,7 @@ class TransferApi {
     final res = await _api.post<Map<String, dynamic>>(
       '/transfers',
       data: {
+        'requestId': ?requestId,
         'fromWalletId': fromWalletId,
         'toWalletId': toWalletId,
         'amountKhr': amountKhr,

@@ -16,11 +16,7 @@ import 'package:apsara_wallet_mobile/core/providers/locale_provider.dart';
 /// The budget month ("YYYY-MM"), derived from the app clock (overridable in
 /// tests via [nowProvider]).
 final budgetMonthProvider = Provider<String>((ref) {
-  final now = ref.watch(nowProvider);
-  if (ref.watch(accountSessionProvider)?.startsWith('local:') == true) {
-    return reportingMonth(now);
-  }
-  return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+  return reportingMonth(ref.watch(nowProvider));
 });
 
 /// The user's per-category budgets for the current month, API-backed. Add/edit

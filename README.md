@@ -49,7 +49,7 @@ flutter run --dart-define=ENV=prod        # .env.prod
 
 The welcome screen offers **Use on this device** and **Cloud sign-in**. The
 on-device wallet opens offline, and its data stays on the device. Cloud users
-can register or sign in with email and password. Android, iOS and macOS also
+can register or sign in with email and password. Android and macOS also
 show Google and Telegram when those providers are configured on the API.
 The app uses the system browser, and provider secrets are stored on the API.
 See the [API configuration](https://github.com/RithyBondeth/Apsara-Wallet-API/blob/develop/README.md#google-and-telegram-sign-in).
@@ -134,7 +134,7 @@ unreadable local ledger from **Restore backup** on Welcome. A forgotten backup
 passphrase cannot be recovered. Welcome permits restore only; exporting an
 existing ledger requires opening the local account and its configured lock.
 
-### Account isolation
+### Account and financial boundaries
 
 `accountSessionProvider` changes before a new authenticated user is published.
 Account data providers immediately replace previous values with empty data at
@@ -149,6 +149,14 @@ secure-store writes prevent a delayed refresh from restoring a signed-out
 session or overwriting another account. Offline/5xx refresh failures preserve
 the session. Wallet identity is its backend UUID; names are display labels and
 can be duplicated safely.
+
+All persisted ledger amounts are whole KHR. USD entry and receipt conversion
+use the same best-known FX rate as display (live, cached, then 4,100 fallback).
+Displayed USD is the current equivalent of stored KHR, not a historical
+original-dollar amount. Dashboard, insights, analytics and budget grouping use
+the Cambodia calendar (UTC+07), including when the device is in another zone.
+Dashboard and insights use the supplied/current clock rather than the latest
+transaction's month. Ledger mutations refresh the budget totals as well.
 
 ### Deep links
 

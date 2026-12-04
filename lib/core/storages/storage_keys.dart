@@ -30,7 +30,8 @@ class StorageKeys {
   // ==================================================
   // NOTIFICATION PREFERENCES
   // ==================================================
-  static const String notifPush = 'notif_push';
+  // Keep the existing stored preference when upgrading the app.
+  static const String notifUnreadBadge = 'notif_push';
   static const String notifTransactionAlerts = 'notif_transaction_alerts';
   static const String notifBudgetWarnings = 'notif_budget_warnings';
   static const String notifPromotions = 'notif_promotions';

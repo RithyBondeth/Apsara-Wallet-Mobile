@@ -140,6 +140,7 @@ class TransactionApi {
   }
 
   Future<bool> create({
+    String? requestId,
     required String title,
     required String walletId,
     required String categoryId,
@@ -151,6 +152,7 @@ class TransactionApi {
     final res = await _api.post<Map<String, dynamic>>(
       '/transactions',
       data: {
+        'requestId': ?requestId,
         'title': title,
         'walletId': walletId,
         'categoryId': categoryId,

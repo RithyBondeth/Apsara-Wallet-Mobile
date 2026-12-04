@@ -523,7 +523,7 @@
   "settingsCurrencyKhr": "KHR — រៀលកម្ពុជា",
   "settingsCurrencyUsd": "USD — ដុល្លារអាមេរិក",
   "settingsSectionNotifications": "ការជូនដំណឹង",
-  "settingsPushNotifications": "ការជូនដំណឹងផុស",
+  "settingsUnreadBadge": "សញ្ញាជូនដំណឹងមិនទាន់អាន",
   "settingsTransactionAlerts": "ការជូនដំណឹងប្រតិបត្តិការ",
   "settingsBudgetWarnings": "ការព្រមានអំពីថវិកា",
   "settingsPromotions": "ការផ្សព្វផ្សាយ និងការផ្តល់ជូន",
@@ -595,7 +595,7 @@
   "walletDeleteConfirmTitle": "លុបកាបូបនេះ?",
   "walletDeleteConfirmBody": "{name} នឹងត្រូវបានលុប។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",
   "@walletDeleteConfirmBody": { "placeholders": { "name": { "type": "String" } } },
-  "walletDeleteHasTransactions": "កាបូបនេះនៅមានប្រតិបត្តិការ។ សូមផ្លាស់ទី ឬលុបពួកវាជាមុនសិន។",
+  "walletDeleteHasTransactions": "កាបូបនេះភ្ជាប់នឹងប្រតិបត្តិការ ការផ្ទេរប្រាក់ ឬកំណត់ត្រាដែលកើតឡើងដដែលៗ ហើយមិនអាចលុបបានទេ។",
   "walletDeleteFailed": "មិនអាចលុបកាបូបបានទេ។ សូមព្យាយាមម្តងទៀត។",
 
   "menuTitle": "ម៉ឺនុយ",

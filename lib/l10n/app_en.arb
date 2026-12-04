@@ -523,7 +523,7 @@
   "settingsCurrencyKhr": "KHR — Cambodian Riel",
   "settingsCurrencyUsd": "USD — US Dollar",
   "settingsSectionNotifications": "Notifications",
-  "settingsPushNotifications": "Push Notifications",
+  "settingsUnreadBadge": "Unread badge",
   "settingsTransactionAlerts": "Transaction Alerts",
   "settingsBudgetWarnings": "Budget Warnings",
   "settingsPromotions": "Promotions & Offers",
@@ -595,7 +595,7 @@
   "walletDeleteConfirmTitle": "Delete this wallet?",
   "walletDeleteConfirmBody": "{name} will be removed. This can't be undone.",
   "@walletDeleteConfirmBody": { "placeholders": { "name": { "type": "String" } } },
-  "walletDeleteHasTransactions": "This wallet still has transactions. Move or delete them first.",
+  "walletDeleteHasTransactions": "This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.",
   "walletDeleteFailed": "Couldn't delete the wallet. Please try again.",
 
   "menuTitle": "Menu",
