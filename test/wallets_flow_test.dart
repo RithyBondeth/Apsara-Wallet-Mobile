@@ -2,6 +2,9 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+
+import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -11,6 +14,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_theme.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/transfer_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_models.dart';
+import 'package:apsara_wallet_mobile/features/wallets/data/wallet_providers.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/features/wallets/presentation/screens/wallet_detail_screen.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/navigation/app_side_menu.dart';
@@ -20,6 +24,8 @@ import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 
 /// Records transfer creates so the flow can be asserted without the network.
 class _FakeTransferApi implements TransferApi {
+  final requestIds = <String?>[];
+  final dates = <DateTime>[];
   bool created = false;
   int? amount;
   String? toWalletId;
@@ -29,12 +35,16 @@ class _FakeTransferApi implements TransferApi {
 
   @override
   Future<bool> create({
+    String? requestId,
     required String fromWalletId,
     required String toWalletId,
     required int amountKhr,
     required DateTime date,
     String? note,
   }) async {
+    requestIds.add(requestId);
+    dates.add(date);
+    if (requestIds.length == 1) return false;
     created = true;
     amount = amountKhr;
     this.toWalletId = toWalletId;
@@ -81,6 +91,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 1400));
   }
+
+  testWidgets('Wallet detail stays on the selected wallet after a reorder', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    await tester.pumpWidget(wrapRouter(AppRouter()));
+    await settle(tester);
+    await tester.tap(find.text('ABA Bank').first);
+    await settle(tester);
+
+    final detail = find.byType(WalletDetailScreen);
+    final container = ProviderScope.containerOf(
+      tester.element(detail),
+      listen: false,
+    );
+    final wallets = await container.read(walletsProvider.future);
+    await container
+        .read(walletsProvider.notifier)
+        .reorder(wallets.reversed.toList());
+    await settle(tester);
+
+    expect(
+      find.descendant(of: detail, matching: find.text('ABA Bank')),
+      findsWidgets,
+    );
+    expect(
+      find.descendant(of: detail, matching: find.text('Wing')),
+      findsNothing,
+    );
+  });
 
   testWidgets('Long-press-drag reorders the wallet list', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
@@ -147,7 +187,9 @@ void main() {
     );
   });
 
-  testWidgets('Transfer sheet moves money to another wallet', (tester) async {
+  testWidgets('Transfer sheet retries the same save after failure', (
+    tester,
+  ) async {
     final fake = _FakeTransferApi();
     // Wallets need real ids for a transfer; the UI-sample wallets have none.
     final main = Wallet(
@@ -201,14 +243,21 @@ void main() {
     final amountField = find.byWidgetPredicate(
       (w) => w is TextField && w.decoration?.hintText == '0',
     );
-    await tester.enterText(amountField, '25000');
+    await tester.enterText(amountField, '២៥០០០');
     await tester.pump();
 
     await tester.tap(find.widgetWithText(PrimaryButton, 'Transfer'));
     await tester.pumpAndSettle();
 
+    expect(fake.created, isFalse);
+    expect(fake.requestIds.single, isNotEmpty);
+    await tester.tap(find.widgetWithText(PrimaryButton, 'Transfer'));
+    await tester.pumpAndSettle();
+
     expect(fake.created, isTrue);
     expect(fake.amount, 25000);
+    expect(fake.requestIds.last, fake.requestIds.first);
+    expect(fake.dates.last, fake.dates.first);
   });
 
   testWidgets('Tapping a wallet opens its detail with that account activity', (
@@ -227,6 +276,7 @@ void main() {
     expect(find.text('Recent Activity'), findsOneWidget);
     expect(find.text('ABA Salary'), findsOneWidget);
 
+    await precacheGoldenArtwork(tester, KhmerArtwork.holSilk);
     await expectLater(
       find.byType(WalletDetailScreen),
       matchesGoldenFile('goldens/wallet_detail.png'),

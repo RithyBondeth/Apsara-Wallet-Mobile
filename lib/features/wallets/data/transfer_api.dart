@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/networks/api_client.dart';
@@ -47,6 +48,7 @@ class TransferApi {
   }
 
   Future<bool> create({
+    String? requestId,
     required String fromWalletId,
     required String toWalletId,
     required int amountKhr,
@@ -56,6 +58,7 @@ class TransferApi {
     final res = await _api.post<Map<String, dynamic>>(
       '/transfers',
       data: {
+        'requestId': ?requestId,
         'fromWalletId': fromWalletId,
         'toWalletId': toWalletId,
         'amountKhr': amountKhr,
@@ -74,5 +77,6 @@ final transferApiProvider = Provider<TransferApi>(
 /// Transfers involving a given wallet (either side), newest first.
 final walletTransfersProvider =
     FutureProvider.family<List<ApiTransfer>, String>((ref, walletId) async {
+      watchAccountData(ref, () => ref.state = const AsyncData([]));
       return ref.watch(transferApiProvider).list(walletId: walletId);
     });

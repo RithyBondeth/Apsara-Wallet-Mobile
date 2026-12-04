@@ -10,13 +10,16 @@
   "authIdentifierLabel": "Email",
   "authIdentifierHint": "Enter your email",
   "authContinueWithGoogle": "Continue with Google",
-  "authContinueWithFacebook": "Continue with Facebook",
+  "authSocialDeleteBody": "This permanently deletes your account and all its data. Sign in with the same account to confirm.",
+  "authSocialWrongAccount": "Confirm deletion with the same social account.",
+  "authSocialEmailTaken": "An account already uses this email. Sign in with your original method.",
+  "authSocialUnavailable": "This sign-in method is temporarily unavailable.",
+  "authSocialInvalid": "Sign-in expired or could not be verified. Please try again.",
+  "authContinueWithTelegram": "Continue with Telegram",
   "authOrContinueWith": "or continue with",
 
   "welcomeGreeting": "Welcome to",
   "welcomeTagline": "Your smart companion for\nbetter financial management.",
-  "welcomeNewHerePrompt": "New here? ",
-  "welcomeCreateAccountCta": "Create an account",
 
   "onboardingTitle1": "All your money,\nbeautifully in one place",
   "onboardingBody1": "Track balances, cards and spending across USD and KHR — with the elegance Apsara brings to every detail.",
@@ -25,8 +28,8 @@
   "onboardingTitle3": "Insights that\ngrow your wealth",
   "onboardingBody3": "Smart budgets and clear analytics turn everyday spending into confident financial decisions.",
 
-  "loginTitle": "Login",
-  "loginSubtitle": "Welcome back! Please login to continue.",
+  "loginTitle": "Cloud sign-in",
+  "loginSubtitle": "Sign in to access your cloud wallet.",
   "loginPasswordLabel": "Password",
   "loginPasswordHint": "Enter your password",
   "loginNoAccountPrompt": "Don't have an account? ",
@@ -48,7 +51,6 @@
   "authErrorPasswordTooShort": "Password must be at least 8 characters",
   "authErrorPasswordMismatch": "Passwords don't match",
   "authSessionExpired": "Your session has expired. Please sign in again.",
-  "authSocialComingSoon": "This sign-in method isn't available yet",
   "walletAddFailed": "Couldn't add the wallet. Please try again.",
   "addTxNoWallet": "Add a wallet first to record a transaction",
   "addTxNoWalletShort": "No wallet",
@@ -506,10 +508,22 @@
 
   "settingsTitle": "Settings",
   "settingsPrimaryCurrency": "Primary Currency",
+  "settingsAddWidget": "Add widget",
+  "settingsWidgetAmount": "Widget amount",
+  "settingsWidgetAmountHint": "Anyone who can see your Home Screen can see the amount you choose.",
+  "settingsWidgetNoAmount": "Hide amounts",
+  "settingsWidgetWalletBalance": "One wallet’s balance",
+  "settingsWidgetMonthlySpending": "This month’s spending",
+  "settingsWidgetChooseWallet": "Choose a wallet",
+  "settingsWidgetNoWallets": "Add a wallet to display its balance.",
+  "settingsWidgetWalletsUnavailable": "Wallets are unavailable. Try again later.",
+  "settingsWidgetSaveFailed": "Couldn’t save the widget amount. Try again.",
+  "settingsAddWidgetAndroid": "Touch and hold an empty spot on your Home screen. Tap Widgets, find Apsara Wallet, and drag the widget to your Home screen.",
+  "settingsAddWidgetIos": "Touch and hold an empty spot on your Home Screen. Tap + or choose Edit, then Add Widget. Search for Apsara Wallet, pick a size, and tap Add Widget.",
   "settingsCurrencyKhr": "KHR — Cambodian Riel",
   "settingsCurrencyUsd": "USD — US Dollar",
   "settingsSectionNotifications": "Notifications",
-  "settingsPushNotifications": "Push Notifications",
+  "settingsUnreadBadge": "Unread badge",
   "settingsTransactionAlerts": "Transaction Alerts",
   "settingsBudgetWarnings": "Budget Warnings",
   "settingsPromotions": "Promotions & Offers",
@@ -536,6 +550,7 @@
   "rateSend": "Send Feedback",
 
   "walletsTitle": "Wallets",
+  "walletDetailMissing": "This wallet is no longer available.",
   "walletsCountTotal": "{count} total",
   "@walletsCountTotal": {
     "placeholders": { "count": { "type": "int" } }
@@ -580,7 +595,7 @@
   "walletDeleteConfirmTitle": "Delete this wallet?",
   "walletDeleteConfirmBody": "{name} will be removed. This can't be undone.",
   "@walletDeleteConfirmBody": { "placeholders": { "name": { "type": "String" } } },
-  "walletDeleteHasTransactions": "This wallet still has transactions. Move or delete them first.",
+  "walletDeleteHasTransactions": "This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.",
   "walletDeleteFailed": "Couldn't delete the wallet. Please try again.",
 
   "menuTitle": "Menu",
@@ -637,5 +652,38 @@
   "scanAddItem": "Add item",
   "scanTotalLabel": "Total",
 
-  "settingsLanguageLabel": "Language"
+  "settingsLanguageLabel": "Language",
+  "localUseDevice": "Use on this device",
+  "localDefaultName": "My Wallet",
+  "localWelcomeNotice": "No registration needed. Keep your finances on this device and export backups to protect your data.",
+  "localAccountLabel": "Device-only account",
+  "localAccountNotice": "Stored on this device. Cloud sign-in uses a separate account; your local data stays here.",
+  "localCloudSignIn": "Cloud sign-in",
+  "welcomeTourLink": "Take a tour",
+  "localOpenFailed": "Could not open device data. Please try again or restore a backup.",
+  "localBackupTitle": "Device backup & restore",
+  "localBackupNotice": "Backups include your local finances and are encrypted with a passphrase. Keep a copy outside this app. Losing this device or clearing app data can lose your ledger. A forgotten backup passphrase cannot be recovered.",
+  "localBackupExport": "Export backup",
+  "localRestore": "Restore backup",
+  "localBackupPassword": "Backup passphrase (12+ characters)",
+  "localBackupConfirmPassword": "Confirm passphrase",
+  "localBackupPasswordError": "Use at least 12 characters and enter the same passphrase twice.",
+  "localBackupSuccess": "Encrypted backup saved.",
+  "localBackupFailed": "Could not complete this action. Check the file, passphrase and storage access, then try again.",
+  "localRestoreTitle": "Replace device data?",
+  "localRestoreConfirm": "This backup contains {wallets} wallets and {transactions} transactions. Restoring replaces all current local finances. Export a backup first if you want to keep them.",
+  "localRestoreSuccess": "Device finances restored.",
+  "localDeleteTitle": "Delete device data",
+  "localDeleteBody": "This permanently deletes the finances and PIN for this device-only account. Export a backup first if you want to keep your data.",
+  "localSignOutNotice": "Your device finances and PIN stay saved. Choose “Use on this device” to open them again.",
+  "@localRestoreConfirm": {
+    "placeholders": {
+      "wallets": {
+        "type": "int"
+      },
+      "transactions": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -8,6 +8,9 @@
     <!-- App-lock: fingerprint / face unlock via local_auth. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:label="Apsara Wallet"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -32,7 +35,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep links: apsarawallet://… (the password-reset email). Handled
+            <!-- Deep links: apsarawallet://… (password reset and Quick Add). Handled
                  in Dart by app_links, so Flutter's own deep-link routing is
                  switched off below to avoid double handling. -->
             <intent-filter>
@@ -56,6 +59,29 @@
             <meta-data
                 android:name="flutter_deeplinking_enabled"
                 android:value="false" />
+        </activity>
+        <receiver
+            android:name=".QuickAddWidgetProvider"
+            android:exported="false"
+            android:label="@string/quick_add_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_add_widget_info"/>
+        </receiver>
+        <activity
+            android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="apsarawallet-auth" android:host="callback"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

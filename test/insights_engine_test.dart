@@ -7,6 +7,9 @@ import 'package:apsara_wallet_mobile/features/transactions/data/transaction_reco
 import 'support/sample_data.dart';
 
 /// Pure-Dart tests for the on-device insights engine — no DB, no widgets.
+InsightsReport analyse(List<TransactionRecord> records) =>
+    InsightsEngine.analyse(records, now: DateTime(2024, 5, 20, 9));
+
 void main() {
   TransactionRecord tx(
     String id,
@@ -25,14 +28,14 @@ void main() {
   );
 
   test('empty ledger reports no data', () {
-    final report = InsightsEngine.analyse(const []);
+    final report = analyse(const []);
     expect(report.hasEnoughData, isFalse);
     expect(report.headline, isNull);
     expect(report.more, isEmpty);
   });
 
   test('a month with income but no expenses is not enough data', () {
-    final report = InsightsEngine.analyse([
+    final report = analyse([
       tx(
         'sal',
         'salary',
@@ -45,7 +48,7 @@ void main() {
   });
 
   test('computes savings rate and a healthy score', () {
-    final report = InsightsEngine.analyse([
+    final report = analyse([
       tx(
         'sal',
         'salary',
@@ -72,7 +75,7 @@ void main() {
   });
 
   test('overspending surfaces a warning and drags the score down', () {
-    final report = InsightsEngine.analyse([
+    final report = analyse([
       tx(
         'sal',
         'salary',
@@ -96,7 +99,7 @@ void main() {
   });
 
   test('identifies the top expense category and its share', () {
-    final report = InsightsEngine.analyse([
+    final report = analyse([
       tx(
         'sal',
         'salary',
@@ -123,7 +126,7 @@ void main() {
   });
 
   test('flags a month-over-month rise in the top category', () {
-    final report = InsightsEngine.analyse([
+    final report = analyse([
       // Previous month.
       tx(
         'p1',
@@ -156,9 +159,9 @@ void main() {
     expect(up.percent, 100); // doubled vs last month
   });
 
-  test('anchors the period to the latest transaction, ignoring the clock', () {
+  test('uses the explicitly supplied reporting clock', () {
     // All dated in 2024 — far from the real "now" — yet still analysed.
-    final report = InsightsEngine.analyse(sampleTransactions());
+    final report = analyse(sampleTransactions());
     expect(report.hasEnoughData, isTrue);
     expect(report.periodMonth.year, 2024);
     expect(report.periodMonth.month, 5);

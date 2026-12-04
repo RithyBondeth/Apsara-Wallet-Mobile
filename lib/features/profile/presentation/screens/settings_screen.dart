@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,15 +9,18 @@ import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
 import 'package:apsara_wallet_mobile/core/enums/currency_enum.dart';
 import 'package:apsara_wallet_mobile/core/enums/language_enum.dart';
 import 'package:apsara_wallet_mobile/core/extensions/buildcontext_extension.dart';
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:apsara_wallet_mobile/core/providers/currency_provider.dart';
 import 'package:apsara_wallet_mobile/core/providers/locale_provider.dart';
 import 'package:apsara_wallet_mobile/core/providers/notification_prefs_provider.dart';
 import 'package:apsara_wallet_mobile/features/security/application/app_lock_controller.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_colors.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
-import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+import 'package:apsara_wallet_mobile/features/home_widget/home_widget_amount_dialog.dart';
+import 'package:apsara_wallet_mobile/features/home_widget/home_widget_display.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/widgets/rate_app_sheet.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/widgets/settings_section.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/widgets/settings_tile.dart';
@@ -103,6 +107,67 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     );
   }
 
+  Future<void> _addHomeWidget() async {
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    if (isAndroid) {
+      try {
+        final requested = await homeWidgetChannel.invokeMethod<bool>(
+          'requestPin',
+        );
+        if (requested == true) return;
+      } on PlatformException {
+        // The launcher picker is available if direct pinning fails.
+      } on MissingPluginException {
+        // A launcher can still add the widget manually.
+      }
+    }
+
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.settingsAddWidget),
+        content: Text(
+          isAndroid
+              ? context.l10n.settingsAddWidgetAndroid
+              : context.l10n.settingsAddWidgetIos,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickWidgetAmount(String accountId) async {
+    try {
+      final current = await ref.read(
+        homeWidgetDisplayProvider(accountId).future,
+      );
+      if (!mounted || ref.read(accountSessionProvider) != accountId) return;
+      final display = await showDialog<HomeWidgetDisplay>(
+        context: context,
+        builder: (context) => HomeWidgetAmountDialog(initial: current),
+      );
+      if (!mounted ||
+          display == null ||
+          ref.read(accountSessionProvider) != accountId) {
+        return;
+      }
+      await saveHomeWidgetDisplay(accountId, display);
+      if (mounted) ref.invalidate(homeWidgetDisplayProvider(accountId));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.settingsWidgetSaveFailed)),
+        );
+      }
+    }
+  }
+
   /// Honest placeholder for actions without a destination yet, matching the
   /// Security screen's convention instead of a silent no-op tap.
   void _comingSoon() {
@@ -129,6 +194,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final notifCtrl = ref.read(notificationPrefsProvider.notifier);
     final biometricOn = ref.watch(appLockControllerProvider).isBiometricEnabled;
     final bottomSafe = MediaQuery.of(context).padding.bottom;
+    final accountId = supportsHomeWidget
+        ? ref.watch(accountSessionProvider)
+        : null;
+    final widgetDisplay = accountId == null
+        ? null
+        : ref.watch(homeWidgetDisplayProvider(accountId)).valueOrNull;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -173,6 +244,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                             value: currency.label,
                             onTap: _pickCurrency,
                           ),
+                          if (supportsHomeWidget)
+                            SettingsTile(
+                              icon: LucideIcons.layoutGrid,
+                              title: context.l10n.settingsAddWidget,
+                              onTap: _addHomeWidget,
+                            ),
+                          if (accountId != null)
+                            SettingsTile(
+                              icon: LucideIcons.walletMinimal,
+                              title: context.l10n.settingsWidgetAmount,
+                              subtitle: widgetDisplay?.metric.label(
+                                context.l10n,
+                              ),
+                              onTap: () => _pickWidgetAmount(accountId),
+                            ),
                         ],
                       ),
                     ),
@@ -186,12 +272,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                         children: [
                           SettingsTile(
                             icon: LucideIcons.bell,
-                            title: context.l10n.settingsPushNotifications,
+                            title: context.l10n.settingsUnreadBadge,
                             iconColor: AppColors.warning,
                             showChevron: false,
                             trailing: _Toggle(
-                              value: notif.push,
-                              onChanged: notifCtrl.setPush,
+                              value: notif.showUnreadBadge,
+                              onChanged: notifCtrl.setShowUnreadBadge,
                             ),
                           ),
                           SettingsTile(
@@ -317,7 +403,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 }
 
-/// Compact emerald app bar with a back button and centred title.
+/// Compact illustrated app bar with a back button and centred title.
 class _SettingsHeader extends StatelessWidget {
   const _SettingsHeader({required this.onBack});
 
@@ -327,21 +413,9 @@ class _SettingsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.of(context).padding.top;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xxl),
-          bottomRight: Radius.circular(AppRadius.xxl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.lotusRelief,
+      borderRadius: KhmerArtworkSurface.headerRadius,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.xxl,
         topInset + AppSpacing.sm,

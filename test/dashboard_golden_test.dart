@@ -59,6 +59,37 @@ void main() {
     addTearDown(() => FlutterError.onError = oldOnError);
   });
 
+  testWidgets('Dashboard scroll viewport stays below the status bar', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 720);
+    tester.view.padding = const FakeViewPadding(top: 42, bottom: 24);
+    tester.view.viewPadding = tester.view.padding;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_wrap(const DashboardScreen()));
+    await tester.pump();
+    await _precache(tester, const [
+      AssetPathConstant.dashboardBackground,
+      AssetPathConstant.angkorSunset,
+    ]);
+    await tester.pump(const Duration(milliseconds: 1600));
+
+    final viewport = find.byType(SingleChildScrollView).first;
+    expect(tester.getTopLeft(viewport).dy, 42);
+    final scrollable = find
+        .descendant(of: viewport, matching: find.byType(Scrollable))
+        .first;
+    final position = tester.state<ScrollableState>(scrollable).position;
+    await tester.drag(viewport, const Offset(0, -140));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(position.pixels, greaterThan(0));
+    expect(tester.getTopLeft(viewport).dy, 42);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Dashboard renders settled', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(_wrap(const DashboardScreen()));
@@ -68,7 +99,7 @@ void main() {
     await tester.pump();
     await _precache(tester, const [
       AssetPathConstant.dashboardBackground,
-      AssetPathConstant.logo,
+      AssetPathConstant.angkorSunset,
     ]);
     await tester.pump(const Duration(milliseconds: 1600));
     await expectLater(

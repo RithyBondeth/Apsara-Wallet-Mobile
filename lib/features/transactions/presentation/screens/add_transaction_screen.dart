@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/providers/fx_rate_provider.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,7 @@ import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/inputs/app_text_field.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 import 'package:apsara_wallet_mobile/core/utils/date_formatter.dart';
@@ -73,15 +75,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   late ETransactionType _type = widget.initialType;
   ECurrencyType _currency = ECurrencyType.khr;
   late DateTime _dateTime = widget.initialDateTime ?? DateTime.now();
+  late final String _requestId = UuidGenerator.generate();
+  double? _saveRate;
 
   TxCategory? _expenseCategory;
   TxCategory? _incomeCategory;
 
   /// The chosen wallet (null until one is picked or defaulted from the API
-  /// list). [_initialWalletName] carries an edit-mode selection until the
+  /// list). [_initialWalletId] carries an edit-mode selection until the
   /// wallet list has loaded and it can be resolved.
   Wallet? _wallet;
-  String? _initialWalletName;
+  String? _initialWalletId;
   bool _saving = false;
 
   /// The id being edited, or null when creating a new transaction. Reusing it
@@ -115,7 +119,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
       _expenseCategory = record.category;
     }
     // Resolve against the live wallet list once it's loaded (see build()).
-    _initialWalletName = record.walletName;
+    _initialWalletId = record.walletId;
   }
 
   /// Picks the wallet to show: the explicit choice, else the edit-mode
@@ -123,12 +127,12 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   Wallet? _resolveWallet(List<Wallet> wallets) {
     if (wallets.isEmpty) return null;
     if (_wallet != null) {
-      final match = wallets.where((w) => w.name == _wallet!.name);
-      if (match.isNotEmpty) return match.first;
+      final match = wallets.where((w) => w.id == _wallet!.id);
+      return match.isNotEmpty ? match.first : null;
     }
-    if (_initialWalletName != null) {
-      final match = wallets.where((w) => w.name == _initialWalletName);
-      if (match.isNotEmpty) return match.first;
+    if (_initialWalletId != null) {
+      final match = wallets.where((w) => w.id == _initialWalletId);
+      return match.isNotEmpty ? match.first : null;
     }
     return wallets.first;
   }
@@ -223,6 +227,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     final l10n = context.l10n;
     // Resolve the wallet at save time (not from a build-captured value) so a
     // still-loading wallet list at first build can't strand the save.
@@ -237,7 +242,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
     // unit. Previously this used int.tryParse, so any USD/decimal amount fell
     // through to 0 — silent data loss on every dollar entry.
     final entered = double.tryParse(_amount.text.replaceAll(',', '')) ?? 0;
-    final amountKhr = CurrencyConverter.toKhr(entered, _currency);
+    final rate = _saveRate ?? ref.read<double>(khrPerUsdProvider);
+    if (_currency == ECurrencyType.usd) _saveRate = rate;
+    final amountKhr = CurrencyConverter.toKhr(
+      entered,
+      _currency,
+      khrPerUsd: rate,
+    );
     final note = _note.text.trim();
     final category = _category;
     // Prefer the title field; fall back to the note, then the category name.
@@ -248,10 +259,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
 
     setState(() => _saving = true);
     final record = TransactionRecord(
-      id: _editingId ?? UuidGenerator.generate(),
+      id: _editingId ?? _requestId,
       title: title,
       category: category,
       walletName: wallet.name,
+      walletId: wallet.id,
       date: _dateTime,
       amountKhr: amountKhr,
       type: _type,
@@ -657,40 +669,6 @@ class _Header extends StatelessWidget {
           const SizedBox(width: 42),
         ],
       ),
-    );
-  }
-}
-
-/// Groups the integer part with commas as the user types; allows up to two
-/// decimals when [decimal] is true (USD), digits only otherwise (KHR).
-class GroupedAmountFormatter extends TextInputFormatter {
-  GroupedAmountFormatter({required this.decimal});
-
-  final bool decimal;
-
-  static final NumberFormat _group = NumberFormat.decimalPattern('en_US');
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final raw = newValue.text.replaceAll(',', '');
-    if (raw.isEmpty) return const TextEditingValue();
-
-    final valid = decimal
-        ? RegExp(r'^\d{0,12}(\.\d{0,2})?$')
-        : RegExp(r'^\d{1,12}$');
-    if (!valid.hasMatch(raw)) return oldValue;
-
-    final dot = raw.indexOf('.');
-    final intPart = dot < 0 ? raw : raw.substring(0, dot);
-    final rest = dot < 0 ? '' : raw.substring(dot);
-    final grouped = intPart.isEmpty ? '' : _group.format(int.parse(intPart));
-    final text = '$grouped$rest';
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

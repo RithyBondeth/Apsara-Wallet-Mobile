@@ -1,3 +1,5 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -14,8 +16,7 @@ import 'package:apsara_wallet_mobile/core/providers/locale_provider.dart';
 /// The budget month ("YYYY-MM"), derived from the app clock (overridable in
 /// tests via [nowProvider]).
 final budgetMonthProvider = Provider<String>((ref) {
-  final now = ref.watch(nowProvider);
-  return '${now.year}-${now.month.toString().padLeft(2, '0')}';
+  return reportingMonth(ref.watch(nowProvider));
 });
 
 /// The user's per-category budgets for the current month, API-backed. Add/edit
@@ -28,27 +29,41 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
 
   @override
   Future<BudgetData> build() async {
+    watchAccountData(
+      ref,
+      () => state = AsyncData(
+        BudgetData(
+          monthLabel: '',
+          totalBudgetKhr: 0,
+          spentKhr: 0,
+          categories: [],
+        ),
+      ),
+    );
+    final markOffline = deferredOfflineMarker(ref, 'budget');
+    final cache = ref.watch(jsonCacheProvider);
     final month = ref.watch(budgetMonthProvider);
+    final api = ref.watch(budgetApiProvider);
+    final locale = ref.watch(localeProvider).locale.toString();
     final index = await ref.watch(categoryIndexProvider.future);
 
     // Live fetch → cache; on failure serve the last good snapshot (stale) if
     // present, else rethrow so the Budget screen can retry.
-    final cache = ref.read(jsonCacheProvider);
     List<dynamic> raw;
     try {
-      raw = await _api.fetchRaw(month);
-      await cache.writeList(StorageKeys.cachedBudget, raw);
-      _markOffline(stale: false);
+      raw = await api.fetchRaw(month);
+      await cache.writeList('${StorageKeys.cachedBudget}:$month', raw);
+      markOffline(false);
     } catch (e) {
-      final cached = await cache.readList(StorageKeys.cachedBudget);
+      final cached = await cache.readList('${StorageKeys.cachedBudget}:$month');
       if (cached == null) {
         // No snapshot — degrade to an empty budget (dashboard bar falls back
         // to income, as before); nothing stale to flag.
-        _markOffline(stale: false);
+        markOffline(false);
         raw = const [];
       } else {
         raw = cached;
-        _markOffline(stale: true);
+        markOffline(true);
       }
     }
     final apiBudgets = raw
@@ -67,21 +82,11 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
         .toList();
 
     return BudgetData(
-      monthLabel: DateFormat.yMMMM(
-        ref.watch(localeProvider).locale.toString(),
-      ).format(DateTime.parse('$month-01')),
+      monthLabel: DateFormat.yMMMM(locale).format(DateTime.parse('$month-01')),
       totalBudgetKhr: categories.fold<int>(0, (s, c) => s + c.limitKhr),
       spentKhr: categories.fold<int>(0, (s, c) => s + c.spentKhr),
       categories: categories,
     );
-  }
-
-  // Deferred so we never modify another provider during this one's build.
-  void _markOffline({required bool stale}) {
-    Future.microtask(() {
-      final notifier = ref.read(offlineSourcesProvider.notifier);
-      stale ? notifier.markStale('budget') : notifier.markFresh('budget');
-    });
   }
 
   /// Create or update the budget for [category] this month.
@@ -109,8 +114,8 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    ref.invalidateSelf();
+    await future;
   }
 }
 

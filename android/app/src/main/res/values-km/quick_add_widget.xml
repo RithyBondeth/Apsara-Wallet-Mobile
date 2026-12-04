@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_add_widget_title">បន្ថែមរហ័ស</string>
+    <string name="quick_add_widget_description">បើក Apsara Wallet ដើម្បីបន្ថែមចំណាយ ឬចំណូល។</string>
+    <string name="quick_add_widget_expense">ចំណាយ</string>
+    <string name="quick_add_widget_income">ចំណូល</string>
+    <string name="quick_add_widget_add_expense">បន្ថែមចំណាយ</string>
+    <string name="quick_add_widget_add_income">បន្ថែមចំណូល</string>
+</resources>

@@ -195,25 +195,31 @@ class _WalletsScreenState extends ConsumerState<WalletsScreen>
                                       .read(walletsProvider.notifier)
                                       .reorder(reordered);
                                 },
-                                itemBuilder: (context, i) => Padding(
-                                  key: ValueKey(
-                                    wallets[i].id ?? wallets[i].name,
-                                  ),
-                                  padding: EdgeInsets.only(
-                                    bottom: i == wallets.length - 1
-                                        ? 0
-                                        : AppSpacing.md,
-                                  ),
-                                  child: WalletCard(
-                                    wallet: wallets[i],
-                                    balanceHidden: _balanceHidden,
-                                    balanceKhr: balances[wallets[i].name]?.khr,
-                                    balanceUsd: balances[wallets[i].name]?.usd,
-                                    onTap: () => context.router.push(
-                                      WalletDetailRoute(index: i),
+                                itemBuilder: (context, i) {
+                                  final wallet = wallets[i];
+                                  final walletId = wallet.id;
+                                  return Padding(
+                                    key: ValueKey(walletId ?? wallet.name),
+                                    padding: EdgeInsets.only(
+                                      bottom: i == wallets.length - 1
+                                          ? 0
+                                          : AppSpacing.md,
                                     ),
-                                  ),
-                                ),
+                                    child: WalletCard(
+                                      wallet: wallet,
+                                      balanceHidden: _balanceHidden,
+                                      balanceKhr: balances[walletId]?.khr,
+                                      balanceUsd: balances[walletId]?.usd,
+                                      onTap: walletId == null
+                                          ? null
+                                          : () => context.router.push(
+                                              WalletDetailRoute(
+                                                walletId: walletId,
+                                              ),
+                                            ),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                             const SizedBox(height: AppSpacing.lg),

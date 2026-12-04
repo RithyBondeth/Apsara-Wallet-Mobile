@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
+import 'package:apsara_wallet_mobile/core/local/local_api_client.dart';
 import 'package:apsara_wallet_mobile/core/networks/api_client.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_categories.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
@@ -50,6 +51,7 @@ class ApiTransaction {
       title: title,
       category: category,
       walletName: walletName,
+      walletId: walletId,
       date: DateTime.parse(date).toLocal(),
       amountKhr: amountKhr,
       type: ETransactionType.values.byName(type),
@@ -66,44 +68,79 @@ class TransactionApi {
   /// Rows per request. The API caps `limit` at 200.
   static const int pageSize = 200;
 
-  /// Safety valve: never chase more pages than this in one load (50 × 200 =
-  /// 10k rows, far beyond any personal ledger). Stops a bad `totalPages`
-  /// from looping forever.
-  static const int maxPages = 50;
-
   /// The user's whole ledger as raw transaction JSON, newest first.
   ///
-  /// The API pages at 200 rows and every client-side surface (history,
-  /// search, analytics, insights, CSV) derives from this one list, so it
-  /// pages through `meta.totalPages` until the ledger is complete. Throws
-  /// when any page fails: the caller then falls back to its cached snapshot,
-  /// which is a better outcome than rendering a silently truncated ledger.
+  /// Cloud reads follow the server cursor or fall back to numbered pages on
+  /// older API versions. A failed read never replaces the cached snapshot.
   Future<List<dynamic>> fetchRaw() async {
+    final api = _api;
+    if (api is LocalApiClient) return api.fetchTransactionHistory();
+
     final all = <dynamic>[];
+    final seenIds = <String>{};
+    final seenCursors = <String>{};
+    String? cursor;
+    int? expectedTotal;
     var page = 1;
-    while (page <= maxPages) {
-      final res = await _api.get<Map<String, dynamic>>(
+    while (true) {
+      final res = await api.get<Map<String, dynamic>>(
         '/transactions',
-        query: {'page': page, 'limit': pageSize},
+        query: {
+          if (cursor == null) 'page': page else 'cursor': cursor,
+          'limit': pageSize,
+        },
       );
       if (!res.success || res.data == null) throw Exception(res.message);
       final data = res.data!['data'];
-      if (data is! List) throw Exception('unexpected transactions response');
+      if (data is! List) {
+        throw const FormatException('Invalid transaction page');
+      }
+      for (final row in data) {
+        final id = row is Map ? row['id'] : null;
+        if (id is! String || !seenIds.add(id)) {
+          throw const FormatException('Invalid or repeated transaction ID');
+        }
+      }
       all.addAll(data);
 
       final meta = res.data!['meta'];
-      final totalPages = meta is Map ? (meta['totalPages'] as num?) : null;
-      final last = totalPages == null
-          ? data.length <
-                pageSize // no meta: stop on a short page
-          : page >= totalPages;
-      if (last || data.isEmpty) break;
+      if (meta is Map && meta.containsKey('nextCursor')) {
+        final next = meta['nextCursor'];
+        if (next == null) return all;
+        if (next is! String ||
+            next.isEmpty ||
+            data.isEmpty ||
+            !seenCursors.add(next)) {
+          throw const FormatException('Invalid transaction cursor');
+        }
+        cursor = next;
+        continue;
+      }
+      if (cursor != null) {
+        throw const FormatException('Missing transaction cursor');
+      }
+
+      final total = meta is Map ? meta['total'] : null;
+      if (total is int) expectedTotal ??= total;
+      if (expectedTotal != null && total != expectedTotal) {
+        throw const FormatException('Transaction count changed during load');
+      }
+      final totalPages = meta is Map ? meta['totalPages'] : null;
+      if (totalPages is int ? page >= totalPages : data.length < pageSize) {
+        if (expectedTotal != null && all.length != expectedTotal) {
+          throw const FormatException('Incomplete transaction history');
+        }
+        return all;
+      }
+      if (data.isEmpty) {
+        throw const FormatException('Incomplete transaction history');
+      }
       page++;
     }
-    return all;
   }
 
   Future<bool> create({
+    String? requestId,
     required String title,
     required String walletId,
     required String categoryId,
@@ -115,6 +152,7 @@ class TransactionApi {
     final res = await _api.post<Map<String, dynamic>>(
       '/transactions',
       data: {
+        'requestId': ?requestId,
         'title': title,
         'walletId': walletId,
         'categoryId': categoryId,

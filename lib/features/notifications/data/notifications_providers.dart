@@ -1,3 +1,5 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
@@ -15,6 +17,7 @@ class NotificationsNotifier extends AsyncNotifier<List<AppNotification>> {
 
   @override
   Future<List<AppNotification>> build() async {
+    watchAccountData(ref, () => state = const AsyncData([]));
     final now = ref.watch(nowProvider);
     final apiItems = await _api.list();
     return apiItems.map((n) => n.toAppNotification(now: now)).toList();
@@ -74,11 +77,10 @@ final visibleNotificationsProvider =
           );
     });
 
-/// Count of unread (visible) notifications, for the dashboard bell dot. Returns
-/// 0 when the master push toggle is off (no nudge) or while loading.
+/// Count of visible unread notifications for the dashboard bell badge.
 final unreadNotificationsProvider = Provider<int>((ref) {
   final prefs = ref.watch(notificationPrefsProvider);
-  if (!prefs.push) return 0;
+  if (!prefs.showUnreadBadge) return 0;
   final items = ref.watch(visibleNotificationsProvider).valueOrNull ?? const [];
   return items.where((n) => !n.read).length;
 });
@@ -92,26 +94,35 @@ final unreadNotificationsProvider = Provider<int>((ref) {
 /// quick succession used to fire two concurrent posts that both passed the
 /// server's dedupe check — one digest a month is the whole point, so the
 /// second attempt is dropped here before it leaves the device.
-final _insightPeriodsPosted = <String>{};
+final _insightPeriodsPostedProvider = Provider<Set<String>>((ref) {
+  ref.watch(accountSessionProvider);
+  return <String>{};
+});
 
 final insightAutoPostProvider = FutureProvider<void>((ref) async {
+  watchAccountData(ref, () => ref.state = const AsyncData(null));
+  var active = true;
+  ref.onDispose(() => active = false);
+  final api = ref.watch(notificationApiProvider);
+  final posted = ref.watch(_insightPeriodsPostedProvider);
   final now = ref.watch(nowProvider);
   final ledger = await ref.watch(transactionsProvider.future);
-  final month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
-  if (_insightPeriodsPosted.contains(month)) return;
+  final month = reportingMonth(now);
+  if (posted.contains(month)) return;
   final monthExpenses = ledger.where(
     (t) =>
-        t.type == ETransactionType.expense &&
-        t.date.year == now.year &&
-        t.date.month == now.month,
+        t.type == ETransactionType.expense && reportingMonth(t.date) == month,
   );
   final count = monthExpenses.length;
   if (count == 0) return;
   final spentKhr = monthExpenses.fold<int>(0, (s, t) => s + t.amountKhr);
 
-  _insightPeriodsPosted.add(month);
-  final created = await ref
-      .read(notificationApiProvider)
-      .emitInsight(periodKey: month, spentKhr: spentKhr, count: count);
-  if (created) ref.invalidate(notificationsProvider);
+  if (!active) return;
+  posted.add(month);
+  final created = await api.emitInsight(
+    periodKey: month,
+    spentKhr: spentKhr,
+    count: count,
+  );
+  if (active && created) ref.invalidate(notificationsProvider);
 });

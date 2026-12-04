@@ -11,6 +11,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/profile/data/profile_avatars.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
@@ -73,13 +74,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
   bool _validate() {
     final l10n = context.l10n;
     final email = _email.text.trim();
+    final user = ref.read(authControllerProvider).user;
     final phone = _phone.text.trim();
     final phoneDigits = phone.replaceAll(RegExp(r'[^0-9]'), '');
     setState(() {
       _nameError = _name.text.trim().isEmpty
           ? l10n.editProfileNameRequired
           : null;
-      _emailError = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
+      _emailError = user?.isLocal == true || user?.socialProvider != null
+          ? null
+          : RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)
           ? null
           : l10n.editProfileEmailInvalid;
       // Phone is optional; validate only when provided.
@@ -142,6 +146,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final user = ref.watch(authControllerProvider).user;
     final bottomSafe = MediaQuery.of(context).padding.bottom;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -204,24 +209,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen>
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    FadeSlideIn(
-                      controller: _intro,
-                      start: 0.34,
-                      end: 0.8,
-                      child: AppTextField(
-                        label: l10n.editProfileEmailLabel,
-                        controller: _email,
-                        prefixIcon: LucideIcons.mail,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        errorText: _emailError,
-                        onChanged: (_) {
-                          if (_emailError != null) {
-                            setState(() => _emailError = null);
-                          }
-                        },
+                    if (user?.isLocal != true && user?.socialProvider == null)
+                      FadeSlideIn(
+                        controller: _intro,
+                        start: 0.34,
+                        end: 0.8,
+                        child: AppTextField(
+                          label: l10n.editProfileEmailLabel,
+                          controller: _email,
+                          prefixIcon: LucideIcons.mail,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          errorText: _emailError,
+                          onChanged: (_) {
+                            if (_emailError != null) {
+                              setState(() => _emailError = null);
+                            }
+                          },
+                        ),
                       ),
-                    ),
                     const SizedBox(height: AppSpacing.xl),
                     FadeSlideIn(
                       controller: _intro,
@@ -282,21 +288,9 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.of(context).padding.top;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xxl),
-          bottomRight: Radius.circular(AppRadius.xxl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.lotusRelief,
+      borderRadius: KhmerArtworkSurface.headerRadius,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.xxl,

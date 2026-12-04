@@ -86,7 +86,9 @@ void main() {
     );
   });
 
-  testWidgets('Save enables once an amount is typed', (tester) async {
+  testWidgets('Accepts Khmer numerals in the transaction amount', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(
       _wrap(AddTransactionScreen(initialDateTime: _pinnedDate)),
@@ -94,7 +96,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1400));
 
-    await tester.enterText(find.byType(TextField).first, '120000');
+    await tester.enterText(find.byType(TextField).first, '១២០,០០០');
     await tester.pump();
 
     // The grouped formatter re-renders the raw digits with separators.

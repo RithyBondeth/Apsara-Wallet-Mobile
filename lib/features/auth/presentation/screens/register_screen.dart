@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
 import 'package:apsara_wallet_mobile/core/extensions/buildcontext_extension.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/auth_ui_helpers.dart';
@@ -13,11 +12,11 @@ import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
-import 'package:apsara_wallet_mobile/shared/widgets/buttons/social_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/inputs/app_text_field.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/layout/auth_flow_scaffold.dart';
-import 'package:apsara_wallet_mobile/shared/widgets/layout/or_divider.dart';
 import 'package:apsara_wallet_mobile/core/networks/api_error_l10n.dart';
+
+import '../widgets/cloud_provider_buttons.dart';
 
 @RoutePage()
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -48,6 +47,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _register() async {
+    if (ref.read(authControllerProvider).isSubmitting) return;
     final name = _nameController.text.trim();
     final email = _identifierController.text.trim();
     final password = _passwordController.text;
@@ -95,9 +95,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       );
     }
   }
-
-  void _socialUnavailable() =>
-      showAuthSnackBar(context, context.l10n.authSocialComingSoon);
 
   @override
   Widget build(BuildContext context) {
@@ -168,22 +165,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           loading: submitting,
           onPressed: submitting ? null : _register,
         ),
-        if (AppConstants.enableSocialLogin) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          const OrDivider(),
-          const SizedBox(height: AppSpacing.xl),
-          SocialButton(
-            svg: BrandSvg.google,
-            label: context.l10n.authContinueWithGoogle,
-            onPressed: _socialUnavailable,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          SocialButton(
-            svg: BrandSvg.facebook,
-            label: context.l10n.authContinueWithFacebook,
-            onPressed: _socialUnavailable,
-          ),
-        ],
+        const CloudProviderButtons(),
         const SizedBox(height: AppSpacing.xxxl),
         Center(
           child: Wrap(
@@ -196,7 +178,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ),
               GestureDetector(
-                onTap: () => context.router.replace(const LoginRoute()),
+                onTap: submitting
+                    ? null
+                    : () => context.router.navigate(const LoginRoute()),
                 child: Text(
                   context.l10n.commonLogin,
                   style: AppFont.labelLarge.copyWith(

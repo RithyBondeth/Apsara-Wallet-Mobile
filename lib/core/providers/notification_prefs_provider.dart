@@ -6,26 +6,26 @@ import 'package:apsara_wallet_mobile/core/storages/storage_keys.dart';
 /// The user's notification preferences. All default on except promotions.
 class NotificationPrefs {
   const NotificationPrefs({
-    this.push = true,
+    this.showUnreadBadge = true,
     this.transactionAlerts = true,
     this.budgetWarnings = true,
     this.promotions = false,
   });
 
-  /// Master switch — when off, nothing surfaces regardless of the categories.
-  final bool push;
+  /// Controls the unread indicator on the dashboard bell.
+  final bool showUnreadBadge;
   final bool transactionAlerts;
   final bool budgetWarnings;
   final bool promotions;
 
   NotificationPrefs copyWith({
-    bool? push,
+    bool? showUnreadBadge,
     bool? transactionAlerts,
     bool? budgetWarnings,
     bool? promotions,
   }) {
     return NotificationPrefs(
-      push: push ?? this.push,
+      showUnreadBadge: showUnreadBadge ?? this.showUnreadBadge,
       transactionAlerts: transactionAlerts ?? this.transactionAlerts,
       budgetWarnings: budgetWarnings ?? this.budgetWarnings,
       promotions: promotions ?? this.promotions,
@@ -50,16 +50,16 @@ class NotificationPrefsNotifier extends StateNotifier<NotificationPrefs> {
     }
 
     return NotificationPrefs(
-      push: await read(StorageKeys.notifPush, true),
+      showUnreadBadge: await read(StorageKeys.notifUnreadBadge, true),
       transactionAlerts: await read(StorageKeys.notifTransactionAlerts, true),
       budgetWarnings: await read(StorageKeys.notifBudgetWarnings, true),
       promotions: await read(StorageKeys.notifPromotions, false),
     );
   }
 
-  Future<void> setPush(bool v) async {
-    state = state.copyWith(push: v);
-    await _prefs.setBool(StorageKeys.notifPush, v);
+  Future<void> setShowUnreadBadge(bool value) async {
+    state = state.copyWith(showUnreadBadge: value);
+    await _prefs.setBool(StorageKeys.notifUnreadBadge, value);
   }
 
   Future<void> setTransactionAlerts(bool v) async {

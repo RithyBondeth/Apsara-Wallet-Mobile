@@ -33,7 +33,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authContinueWithGoogle => 'Continue with Google';
 
   @override
-  String get authContinueWithFacebook => 'Continue with Facebook';
+  String get authSocialDeleteBody =>
+      'This permanently deletes your account and all its data. Sign in with the same account to confirm.';
+
+  @override
+  String get authSocialWrongAccount =>
+      'Confirm deletion with the same social account.';
+
+  @override
+  String get authSocialEmailTaken =>
+      'An account already uses this email. Sign in with your original method.';
+
+  @override
+  String get authSocialUnavailable =>
+      'This sign-in method is temporarily unavailable.';
+
+  @override
+  String get authSocialInvalid =>
+      'Sign-in expired or could not be verified. Please try again.';
+
+  @override
+  String get authContinueWithTelegram => 'Continue with Telegram';
 
   @override
   String get authOrContinueWith => 'or continue with';
@@ -44,12 +64,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get welcomeTagline =>
       'Your smart companion for\nbetter financial management.';
-
-  @override
-  String get welcomeNewHerePrompt => 'New here? ';
-
-  @override
-  String get welcomeCreateAccountCta => 'Create an account';
 
   @override
   String get onboardingTitle1 => 'All your money,\nbeautifully in one place';
@@ -73,10 +87,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Smart budgets and clear analytics turn everyday spending into confident financial decisions.';
 
   @override
-  String get loginTitle => 'Login';
+  String get loginTitle => 'Cloud sign-in';
 
   @override
-  String get loginSubtitle => 'Welcome back! Please login to continue.';
+  String get loginSubtitle => 'Sign in to access your cloud wallet.';
 
   @override
   String get loginPasswordLabel => 'Password';
@@ -136,9 +150,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authSessionExpired =>
       'Your session has expired. Please sign in again.';
-
-  @override
-  String get authSocialComingSoon => 'This sign-in method isn\'t available yet';
 
   @override
   String get walletAddFailed => 'Couldn\'t add the wallet. Please try again.';
@@ -1449,6 +1460,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrimaryCurrency => 'Primary Currency';
 
   @override
+  String get settingsAddWidget => 'Add widget';
+
+  @override
+  String get settingsWidgetAmount => 'Widget amount';
+
+  @override
+  String get settingsWidgetAmountHint =>
+      'Anyone who can see your Home Screen can see the amount you choose.';
+
+  @override
+  String get settingsWidgetNoAmount => 'Hide amounts';
+
+  @override
+  String get settingsWidgetWalletBalance => 'One wallet’s balance';
+
+  @override
+  String get settingsWidgetMonthlySpending => 'This month’s spending';
+
+  @override
+  String get settingsWidgetChooseWallet => 'Choose a wallet';
+
+  @override
+  String get settingsWidgetNoWallets => 'Add a wallet to display its balance.';
+
+  @override
+  String get settingsWidgetWalletsUnavailable =>
+      'Wallets are unavailable. Try again later.';
+
+  @override
+  String get settingsWidgetSaveFailed =>
+      'Couldn’t save the widget amount. Try again.';
+
+  @override
+  String get settingsAddWidgetAndroid =>
+      'Touch and hold an empty spot on your Home screen. Tap Widgets, find Apsara Wallet, and drag the widget to your Home screen.';
+
+  @override
+  String get settingsAddWidgetIos =>
+      'Touch and hold an empty spot on your Home Screen. Tap + or choose Edit, then Add Widget. Search for Apsara Wallet, pick a size, and tap Add Widget.';
+
+  @override
   String get settingsCurrencyKhr => 'KHR — Cambodian Riel';
 
   @override
@@ -1458,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionNotifications => 'Notifications';
 
   @override
-  String get settingsPushNotifications => 'Push Notifications';
+  String get settingsUnreadBadge => 'Unread badge';
 
   @override
   String get settingsTransactionAlerts => 'Transaction Alerts';
@@ -1533,6 +1585,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletsTitle => 'Wallets';
+
+  @override
+  String get walletDetailMissing => 'This wallet is no longer available.';
 
   @override
   String walletsCountTotal(int count) {
@@ -1659,7 +1714,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletDeleteHasTransactions =>
-      'This wallet still has transactions. Move or delete them first.';
+      'This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.';
 
   @override
   String get walletDeleteFailed =>
@@ -1826,4 +1881,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageLabel => 'Language';
+
+  @override
+  String get localUseDevice => 'Use on this device';
+
+  @override
+  String get localDefaultName => 'My Wallet';
+
+  @override
+  String get localWelcomeNotice =>
+      'No registration needed. Keep your finances on this device and export backups to protect your data.';
+
+  @override
+  String get localAccountLabel => 'Device-only account';
+
+  @override
+  String get localAccountNotice =>
+      'Stored on this device. Cloud sign-in uses a separate account; your local data stays here.';
+
+  @override
+  String get localCloudSignIn => 'Cloud sign-in';
+
+  @override
+  String get welcomeTourLink => 'Take a tour';
+
+  @override
+  String get localOpenFailed =>
+      'Could not open device data. Please try again or restore a backup.';
+
+  @override
+  String get localBackupTitle => 'Device backup & restore';
+
+  @override
+  String get localBackupNotice =>
+      'Backups include your local finances and are encrypted with a passphrase. Keep a copy outside this app. Losing this device or clearing app data can lose your ledger. A forgotten backup passphrase cannot be recovered.';
+
+  @override
+  String get localBackupExport => 'Export backup';
+
+  @override
+  String get localRestore => 'Restore backup';
+
+  @override
+  String get localBackupPassword => 'Backup passphrase (12+ characters)';
+
+  @override
+  String get localBackupConfirmPassword => 'Confirm passphrase';
+
+  @override
+  String get localBackupPasswordError =>
+      'Use at least 12 characters and enter the same passphrase twice.';
+
+  @override
+  String get localBackupSuccess => 'Encrypted backup saved.';
+
+  @override
+  String get localBackupFailed =>
+      'Could not complete this action. Check the file, passphrase and storage access, then try again.';
+
+  @override
+  String get localRestoreTitle => 'Replace device data?';
+
+  @override
+  String localRestoreConfirm(int wallets, int transactions) {
+    return 'This backup contains $wallets wallets and $transactions transactions. Restoring replaces all current local finances. Export a backup first if you want to keep them.';
+  }
+
+  @override
+  String get localRestoreSuccess => 'Device finances restored.';
+
+  @override
+  String get localDeleteTitle => 'Delete device data';
+
+  @override
+  String get localDeleteBody =>
+      'This permanently deletes the finances and PIN for this device-only account. Export a backup first if you want to keep your data.';
+
+  @override
+  String get localSignOutNotice =>
+      'Your device finances and PIN stay saved. Choose “Use on this device” to open them again.';
 }

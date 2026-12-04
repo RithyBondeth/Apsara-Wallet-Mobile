@@ -54,6 +54,7 @@ class ApiRecurringRule {
       title: title,
       category: category,
       walletName: walletName,
+      walletId: walletId,
       amountKhr: amountKhr,
       type: ETransactionType.values.byName(type),
       frequency: frequency == 'weekly'
@@ -127,7 +128,7 @@ class RecurringApi {
     required int amountKhr,
     required ETransactionType type,
     required ERecurrenceFrequency frequency,
-    required DateTime nextDue,
+    DateTime? nextDue,
     String? note,
   }) async {
     final res = await _api.patch<Map<String, dynamic>>(
@@ -139,7 +140,7 @@ class RecurringApi {
         'amountKhr': amountKhr,
         'type': type.name,
         'frequency': frequency.name,
-        'nextDue': nextDue.toUtc().toIso8601String(),
+        if (nextDue != null) 'nextDue': nextDue.toUtc().toIso8601String(),
         'note': note,
       },
     );

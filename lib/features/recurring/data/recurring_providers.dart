@@ -1,3 +1,5 @@
+import 'package:apsara_wallet_mobile/features/budget/data/budget_providers.dart';
+import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
@@ -21,9 +23,14 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
 
   @override
   Future<List<RecurringRule>> build() async {
-    final index = await ref.watch(categoryIndexProvider.future);
-    final userCats = await ref.watch(userCategoriesProvider.future);
-    final wallets = await ref.watch(walletsProvider.future);
+    watchAccountData(ref, () => state = const AsyncData([]));
+    final api = ref.watch(recurringApiProvider);
+    final indexFuture = ref.watch(categoryIndexProvider.future);
+    final categoriesFuture = ref.watch(userCategoriesProvider.future);
+    final walletsFuture = ref.watch(walletsProvider.future);
+    final index = await indexFuture;
+    final userCats = await categoriesFuture;
+    final wallets = await walletsFuture;
     final nameById = {
       for (final w in wallets)
         if (w.id != null) w.id!: w.name,
@@ -34,7 +41,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
       for (final c in [...userCats.expense, ...userCats.income]) c.id: c,
     };
 
-    final apiRules = await _api.list();
+    final apiRules = await api.list();
     return apiRules.map((r) {
       final slug = index.slugForUuid(r.categoryId);
       final category =
@@ -62,7 +69,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
     await _reload();
   }
 
-  Future<void> edit(RecurringRule rule) async {
+  Future<void> edit(RecurringRule rule, {required bool reschedule}) async {
     final (walletId, categoryId) = await _resolveIds(rule);
     final ok = await _api.update(
       id: rule.id,
@@ -72,7 +79,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
       amountKhr: rule.amountKhr,
       type: rule.type,
       frequency: rule.frequency,
-      nextDue: rule.nextDue,
+      nextDue: reschedule ? rule.nextDue : null,
       note: rule.note,
     );
     if (!ok) throw StateError('recurring-update-failed');
@@ -80,7 +87,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
   }
 
   Future<void> remove(String id) async {
-    await _api.delete(id);
+    if (!await _api.delete(id)) throw StateError('delete-failed');
     await _reload();
   }
 
@@ -90,6 +97,7 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
     final result = await _api.run();
     if (result.postedAny) {
       ref.invalidate(transactionsProvider);
+      ref.invalidate(budgetDataProvider);
       ref.invalidate(walletsProvider);
       // The server also emitted a "recurring posted" notification.
       ref.invalidate(notificationsProvider);
@@ -98,18 +106,16 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
     return result;
   }
 
-  /// Resolves the app-model rule's wallet name → wallet UUID and category slug
-  /// → category UUID. Falls back to the first wallet / an "Others" category so
-  /// a stray name/slug never blocks the save (mirrors [TransactionsNotifier]).
+  /// Resolves the selected wallet UUID and category slug. Wallet display names
+  /// never determine where money is posted.
   Future<(String, String)> _resolveIds(RecurringRule rule) async {
     final index = await ref.read(categoryIndexProvider.future);
     final wallets = await ref.read(walletsProvider.future);
     if (wallets.isEmpty) throw StateError('no-wallet');
 
-    final wallet = wallets.firstWhere(
-      (w) => w.name == rule.walletName,
-      orElse: () => wallets.first,
-    );
+    final matches = wallets.where((w) => w.id != null && w.id == rule.walletId);
+    if (matches.isEmpty) throw StateError('map-failed');
+    final wallet = matches.single;
     final categoryId =
         index.uuidForSlug(rule.category.id) ??
         index.uuidForSlug(
@@ -124,8 +130,8 @@ class RecurringNotifier extends AsyncNotifier<List<RecurringRule>> {
   }
 
   Future<void> _reload() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    ref.invalidateSelf();
+    await future;
   }
 }
 
@@ -147,5 +153,9 @@ final recurringMonthlyExpenseProvider = Provider<double>((ref) {
 /// FutureProvider caches for the session, so it runs once; the dashboard
 /// watches it silently (its value isn't rendered).
 final recurringAutoPostProvider = FutureProvider<RunDueResult>((ref) async {
+  watchAccountData(
+    ref,
+    () => ref.state = const AsyncData(RunDueResult(posted: 0, rulesRun: 0)),
+  );
   return ref.read(recurringProvider.notifier).runDue();
 });

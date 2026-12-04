@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'account_session_provider.dart';
 
 import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
 import 'package:apsara_wallet_mobile/core/networks/api_client.dart';
@@ -30,7 +31,7 @@ class FxApi {
     return FxRate(
       khrPerUsd: rate,
       fetchedAt: DateTime.tryParse(data['fetchedAt'] as String? ?? ''),
-      source: 'live',
+      source: data['source'] as String? ?? 'live',
     );
   }
 }
@@ -43,6 +44,9 @@ final fxApiProvider = Provider<FxApi>(
 /// as last-good), else the persisted cache, else the pegged constant. Never
 /// throws, so money display keeps working offline.
 final fxRateProvider = FutureProvider<FxRate>((ref) async {
+  if (ref.watch(accountSessionProvider)?.startsWith('local:') == true) {
+    return const FxRate(khrPerUsd: 4100, source: 'fallback');
+  }
   final prefs = SharedPrefsService();
 
   final remote = await ref.watch(fxApiProvider).fetch();

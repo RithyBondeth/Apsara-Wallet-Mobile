@@ -43,73 +43,223 @@ Apsara Wallet is a cross-platform Flutter app for iOS and Android that helps peo
 | Localization | Flutter gen-l10n (ARB) |
 | CI | GitHub Actions (tests, golden tests, Android and iOS builds) |
 
-## Getting Started
+Bundle ID on both platforms: `com.apsarawallet.app`.
 
-### Prerequisites
+## Requirements
 
-- Flutter 3.44 (stable)
-- Xcode for iOS, and Android Studio or the Android SDK for Android
-- The [Apsara Wallet API](https://github.com/RithyBondeth/Apsara-Wallet-API) running on port 3010, or another `API_BASE_URL`
+- Flutter 3.44 (stable) — CI pins `3.44.8`
+- Xcode for iOS, Android Studio / SDK for Android
+- The API running locally on port 3010 (see its README), unless you point
+  `API_BASE_URL` somewhere else
 
-### Installation
+## Run it locally
 
 ```bash
 git clone https://github.com/RithyBondeth/Apsara-Wallet-Mobile.git
 cd Apsara-Wallet-Mobile
 flutter pub get
-flutter gen-l10n
-dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n                                   # generates lib/l10n/generated/
+dart run build_runner build --delete-conflicting-outputs   # auto_route → app_routes.gr.dart
 flutter run
 ```
 
-Choose an environment at build time:
+Without `--dart-define` you get the **dev** environment, which reads
+`.env.dev` and talks to `http://localhost:3010/api/v1`. The Android emulator
+reaches the host through `10.0.2.2`; `dio_client` rewrites `localhost` for you,
+so the one URL works on the iOS Simulator, the Android emulator and web.
+
+Switch environments at build time — it is a compile-time constant, so a
+release build can never silently ship pointing at localhost:
 
 ```bash
-flutter run --dart-define=ENV=staging   # .env.staging
-flutter run --dart-define=ENV=prod      # .env.prod
+flutter run --dart-define=ENV=staging     # .env.staging
+flutter run --dart-define=ENV=prod        # .env.prod
 ```
 
-### Environment Variables
+## Configuration
+
+`.env.dev`, `.env.staging` and `.env.prod` are bundled as assets and selected by
+`ENV`. Keys:
 
 | Key | Purpose |
-| --- | --- |
-| `APP_NAME` | Display name for the environment |
-| `API_BASE_URL` | Backend origin, including `/api/v1` |
+|---|---|
+| `APP_NAME` | Display name shown for that environment |
+| `API_BASE_URL` | Backend origin including `/api/v1` |
 | `DEBUG_MODE` | Verbose logging |
-| `SENTRY_DSN` | Crash reporting (blank disables it) |
+| `SENTRY_DSN` | Crash reporting. Empty disables Sentry entirely (dev is blank on purpose) |
 
-### Testing
+The welcome screen offers **Use on this device** and **Cloud sign-in**. The
+on-device wallet opens offline, and its data stays on the device. Cloud users
+can register or sign in with email and password. Android and macOS also
+show Google and Telegram when those providers are configured on the API.
+The app uses the system browser, and provider secrets are stored on the API.
+See the [API configuration](https://github.com/RithyBondeth/Apsara-Wallet-API/blob/main/README.md#google-and-telegram-sign-in).
+
+## Project layout
+
+```
+lib/
+├── main.dart
+├── app/                 # MaterialApp, theme, router wiring
+├── routes/              # auto_route table (app_routes.gr.dart is generated)
+├── l10n/                # app_en.arb, app_km.arb → generated/ (English + Khmer)
+├── core/
+│   ├── configs/         # Environment + ConfigService (.env loading)
+│   ├── constants/       # AppConstants, route paths, feature flags
+│   ├── networks/        # Dio client, interceptors, ApiException
+│   ├── security/        # PIN codec, biometric unlock, app-lock storage
+│   ├── storage(s)/      # secure storage, shared prefs, JSON snapshot cache
+│   ├── monitoring/      # Sentry setup (no PII, tracing off)
+│   ├── themes/          # design tokens (AppSpacing, colours, typography)
+│   └── providers/, utils/, extensions/, enums/
+├── shared/widgets/      # cross-feature UI: bottom bar, side menu, cards
+└── features/            # one folder per screen group
+    ├── auth/            # login, register, forgot/reset password
+    ├── dashboard/
+    ├── wallets/         # KHR/USD wallets, reorder, transfers
+    ├── transactions/    # ledger, add/edit, CSV export
+    ├── categories/
+    ├── budget/
+    ├── recurring/
+    ├── scan/            # receipt OCR → transaction
+    ├── analytics/
+    ├── insights/        # rule-based spending insights
+    ├── notifications/   # in-app inbox
+    ├── profile/         # settings, security & privacy, change password,
+    │                    # savings goals, legal, help & feedback
+    └── security/        # app lock: PIN / biometric gate and lock screen
+```
+
+Each feature has a `data/` layer (API clients, repositories, Riverpod
+providers) and/or `application/` (controllers), plus `presentation/`
+(`screens/`, `widgets/`). State is Riverpod; navigation is auto_route.
+
+### Device-only accounts
+
+Choose **Use on this device** on Welcome to start without registration, tokens,
+network access or a backend. The same wallets, transaction CRUD, transfers,
+category management, monthly budgets, savings goals, recurring entries and
+in-app notification inbox use a separate local ledger. Cloud sign-in remains
+available and uses a separate ledger; switching modes does not upload, merge
+or synchronize data. The local FX display uses the explicit 4,100 KHR/USD
+fallback, not a live rate. Recurring entries post when the app runs them while
+open; this does not schedule Android push notifications or background jobs.
+
+The canonical local store is an AES-256-GCM encrypted JSON document in the app
+support directory (`device-ledger.v1.enc`), with a random key in platform secure
+storage. It is permanent finance storage, independent of SharedPreferences API
+snapshots. Writes serialize, validate the entire candidate, flush a sibling file,
+and atomically rename it; no failed write is published. This single-process
+implementation suits the app's current full-ledger loading model. A future
+background writer must use the same owner/queue or migrate to a transactional
+multi-process database. Files are bounded to 25 MiB. Transaction history reads a
+single device-ledger snapshot, and cloud history follows API pages to the end.
+
+Local PIN/biometric settings have a separate secure-store namespace, retained
+on sign-out and checked when reopening local mode. **Security → Delete device
+data** explicitly removes the local finances and PIN. Sign-out retains them.
+The encrypted key is independent of the PIN: the PIN is an application access
+lock, not a key derivation secret. Android OS backup and device transfer are
+excluded; use **Profile → Device backup & restore** to save portable backups
+outside the app. Uninstalling/clearing the app or losing its secure-store key
+can lose local data without an exported backup.
+
+Portable `.apsara` backups use a user-chosen passphrase (12+ characters), a fresh
+16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations, and AES-256-GCM with a
+separate authenticated format context. The passphrase and device key are never
+exported or persisted in the backup. Derivation runs on a worker isolate.
+Restore checks format, authentication, schema and foreign keys before showing
+wallet/transaction counts and confirming replacement. It preserves this
+device's profile and PIN, never imports cloud credentials, and can recover an
+unreadable local ledger from **Restore backup** on Welcome. A forgotten backup
+passphrase cannot be recovered. Welcome permits restore only; exporting an
+existing ledger requires opening the local account and its configured lock.
+
+### Account and financial boundaries
+
+`accountSessionProvider` changes before a new authenticated user is published.
+Account data providers immediately replace previous values with empty data at
+that boundary, rather than retaining another user's values during reload.
+Raw JSON snapshots are namespaced by account; budget snapshots also include
+the reporting month. Legacy unscoped snapshots are never read. Logout/deletion
+clears financial snapshots, tokens and the cloud account PIN configuration.
+The permanent local ledger and its separately scoped PIN remain intact.
+
+Token refresh is shared across simultaneous 401s. Session epochs and serialized
+secure-store writes prevent a delayed refresh from restoring a signed-out
+session or overwriting another account. Offline/5xx refresh failures preserve
+the session. Wallet identity is its backend UUID; names are display labels and
+can be duplicated safely.
+
+All persisted ledger amounts are whole KHR. USD entry and receipt conversion
+use the same best-known FX rate as display (live, cached, then 4,100 fallback).
+Displayed USD is the current equivalent of stored KHR, not a historical
+original-dollar amount. Dashboard, insights, analytics and budget grouping use
+the Cambodia calendar (UTC+07), including when the device is in another zone.
+Dashboard and insights use the supplied/current clock rather than the latest
+transaction's month. Ledger mutations refresh the budget totals as well.
+
+### Deep links
+
+The app registers the `apsarawallet://` scheme (Android intent-filter, iOS
+`CFBundleURLTypes`) and handles links in Dart via `app_links`, so Flutter's
+own deep-link routing is switched off in both manifests. Incoming URIs are
+parsed by `core/deep_links/app_deep_link.dart` — anything unrecognised is
+dropped — and opened on top of the current screen, or, at cold start, on top
+of the splash's landing screen. The only link today is the password-reset
+email: `apsarawallet://reset-password?token=…`, and its https twin
+`https://wallet.apsara.social/reset-password?token=…`. The https form opens in the
+app directly once Universal Links / App Links verify against the association
+files that `Apsara-Wallet-Web` serves from `/.well-known` — that needs the
+Associated Domains capability on the App ID (`ios/Runner/Runner.entitlements`)
+and the signing fingerprint published on the web side.
+
+### Receipt OCR
+
+Text recognition runs natively through the `apsara/ocr` method channel —
+Apple Vision on iOS (`ios/Runner/OcrPlugin.swift`, works on the Simulator) and
+ML Kit on Android (`MainActivity.kt`). The parsing heuristics stay in pure
+Dart (`features/scan/data/receipt_parser.dart`) so they are unit-testable.
+
+## Tests
 
 ```bash
-dart format lib test
+dart format lib test    # CI fails on unformatted files
 flutter analyze
 flutter test
 ```
 
-## Project Structure
+`test/` mixes unit tests (parsers, repositories, insight engine), widget and
+navigation tests, and golden tests. Goldens are rendered on a developer Mac;
+`test/flutter_test_config.dart` allows ≤1% pixel drift so other machines and
+CI don't fail on font rasterisation. To regenerate after an intentional UI
+change:
 
-```text
-Apsara-Wallet-Mobile/
-└── lib/
-    ├── app/              # MaterialApp, theme, router wiring
-    ├── routes/           # auto_route table
-    ├── l10n/             # app_en.arb, app_km.arb
-    ├── core/             # configs, networking, security, storage, themes, utils
-    ├── shared/widgets/   # Cross-feature UI
-    └── features/
-        ├── auth/  dashboard/  wallets/  transactions/  categories/
-        ├── budget/  recurring/  scan/  analytics/  insights/
-        └── notifications/  profile/  security/
+```bash
+flutter test --update-goldens
 ```
+
+CI (`.github/workflows/ci.yml`) runs two jobs on every PR: `test`
+(`gen-l10n`, a `dart format` check, `analyze`, the full suite) and `build`
+(a debug Android APK and an unsigned iOS Simulator build), so manifest,
+plist, Gradle and plugin-linking breakage is caught before merge.
+
+## Localisation
+
+Strings live in `lib/l10n/app_en.arb` and `lib/l10n/app_km.arb`. Add the key
+to both, then run `flutter gen-l10n`. The generated files are committed, so
+the app builds without a code-gen step in most editors.
 
 ## Release
 
-See [RELEASE.md](RELEASE.md) for pointing a build at the deployed API, crash reporting, signing, and building the App Bundle and IPA.
+See [RELEASE.md](RELEASE.md): pointing a build at the deployed API, crash
+reporting, the upload keystore, and building the App Bundle / IPA.
 
-## Related Repositories
+## Related
 
-- [Apsara-Wallet-API](https://github.com/RithyBondeth/Apsara-Wallet-API): the NestJS backend
-- [Apsara-Wallet-Web](https://github.com/RithyBondeth/Apsara-Wallet-Web): the marketing site and app-store compliance pages
+- [Apsara-Wallet-API](https://github.com/RithyBondeth/Apsara-Wallet-API) — NestJS backend
+- [Apsara-Wallet-Web](https://github.com/RithyBondeth/Apsara-Wallet-Web) — marketing site and the store
+  compliance pages (`/privacy`, `/terms`, `/delete-account`, `/support`)
 
 ## Author
 

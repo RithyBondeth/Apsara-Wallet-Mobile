@@ -146,11 +146,41 @@ abstract class AppLocalizations {
   /// **'Continue with Google'**
   String get authContinueWithGoogle;
 
-  /// No description provided for @authContinueWithFacebook.
+  /// No description provided for @authSocialDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'Continue with Facebook'**
-  String get authContinueWithFacebook;
+  /// **'This permanently deletes your account and all its data. Sign in with the same account to confirm.'**
+  String get authSocialDeleteBody;
+
+  /// No description provided for @authSocialWrongAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deletion with the same social account.'**
+  String get authSocialWrongAccount;
+
+  /// No description provided for @authSocialEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account already uses this email. Sign in with your original method.'**
+  String get authSocialEmailTaken;
+
+  /// No description provided for @authSocialUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is temporarily unavailable.'**
+  String get authSocialUnavailable;
+
+  /// No description provided for @authSocialInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in expired or could not be verified. Please try again.'**
+  String get authSocialInvalid;
+
+  /// No description provided for @authContinueWithTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Telegram'**
+  String get authContinueWithTelegram;
 
   /// No description provided for @authOrContinueWith.
   ///
@@ -169,18 +199,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your smart companion for\nbetter financial management.'**
   String get welcomeTagline;
-
-  /// No description provided for @welcomeNewHerePrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'New here? '**
-  String get welcomeNewHerePrompt;
-
-  /// No description provided for @welcomeCreateAccountCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Create an account'**
-  String get welcomeCreateAccountCta;
 
   /// No description provided for @onboardingTitle1.
   ///
@@ -221,13 +239,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Cloud sign-in'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome back! Please login to continue.'**
+  /// **'Sign in to access your cloud wallet.'**
   String get loginSubtitle;
 
   /// No description provided for @loginPasswordLabel.
@@ -343,12 +361,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Please sign in again.'**
   String get authSessionExpired;
-
-  /// No description provided for @authSocialComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'This sign-in method isn\'t available yet'**
-  String get authSocialComingSoon;
 
   /// No description provided for @walletAddFailed.
   ///
@@ -2714,6 +2726,78 @@ abstract class AppLocalizations {
   /// **'Primary Currency'**
   String get settingsPrimaryCurrency;
 
+  /// No description provided for @settingsAddWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get settingsAddWidget;
+
+  /// No description provided for @settingsWidgetAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget amount'**
+  String get settingsWidgetAmount;
+
+  /// No description provided for @settingsWidgetAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can see your Home Screen can see the amount you choose.'**
+  String get settingsWidgetAmountHint;
+
+  /// No description provided for @settingsWidgetNoAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get settingsWidgetNoAmount;
+
+  /// No description provided for @settingsWidgetWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'One wallet’s balance'**
+  String get settingsWidgetWalletBalance;
+
+  /// No description provided for @settingsWidgetMonthlySpending.
+  ///
+  /// In en, this message translates to:
+  /// **'This month’s spending'**
+  String get settingsWidgetMonthlySpending;
+
+  /// No description provided for @settingsWidgetChooseWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a wallet'**
+  String get settingsWidgetChooseWallet;
+
+  /// No description provided for @settingsWidgetNoWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a wallet to display its balance.'**
+  String get settingsWidgetNoWallets;
+
+  /// No description provided for @settingsWidgetWalletsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets are unavailable. Try again later.'**
+  String get settingsWidgetWalletsUnavailable;
+
+  /// No description provided for @settingsWidgetSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save the widget amount. Try again.'**
+  String get settingsWidgetSaveFailed;
+
+  /// No description provided for @settingsAddWidgetAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an empty spot on your Home screen. Tap Widgets, find Apsara Wallet, and drag the widget to your Home screen.'**
+  String get settingsAddWidgetAndroid;
+
+  /// No description provided for @settingsAddWidgetIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch and hold an empty spot on your Home Screen. Tap + or choose Edit, then Add Widget. Search for Apsara Wallet, pick a size, and tap Add Widget.'**
+  String get settingsAddWidgetIos;
+
   /// No description provided for @settingsCurrencyKhr.
   ///
   /// In en, this message translates to:
@@ -2732,11 +2816,11 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get settingsSectionNotifications;
 
-  /// No description provided for @settingsPushNotifications.
+  /// No description provided for @settingsUnreadBadge.
   ///
   /// In en, this message translates to:
-  /// **'Push Notifications'**
-  String get settingsPushNotifications;
+  /// **'Unread badge'**
+  String get settingsUnreadBadge;
 
   /// No description provided for @settingsTransactionAlerts.
   ///
@@ -2881,6 +2965,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wallets'**
   String get walletsTitle;
+
+  /// No description provided for @walletDetailMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This wallet is no longer available.'**
+  String get walletDetailMissing;
 
   /// No description provided for @walletsCountTotal.
   ///
@@ -3095,7 +3185,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletDeleteHasTransactions.
   ///
   /// In en, this message translates to:
-  /// **'This wallet still has transactions. Move or delete them first.'**
+  /// **'This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.'**
   String get walletDeleteHasTransactions;
 
   /// No description provided for @walletDeleteFailed.
@@ -3415,6 +3505,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguageLabel;
+
+  /// No description provided for @localUseDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use on this device'**
+  String get localUseDevice;
+
+  /// No description provided for @localDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My Wallet'**
+  String get localDefaultName;
+
+  /// No description provided for @localWelcomeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'No registration needed. Keep your finances on this device and export backups to protect your data.'**
+  String get localWelcomeNotice;
+
+  /// No description provided for @localAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device-only account'**
+  String get localAccountLabel;
+
+  /// No description provided for @localAccountNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this device. Cloud sign-in uses a separate account; your local data stays here.'**
+  String get localAccountNotice;
+
+  /// No description provided for @localCloudSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sign-in'**
+  String get localCloudSignIn;
+
+  /// No description provided for @welcomeTourLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a tour'**
+  String get welcomeTourLink;
+
+  /// No description provided for @localOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open device data. Please try again or restore a backup.'**
+  String get localOpenFailed;
+
+  /// No description provided for @localBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Device backup & restore'**
+  String get localBackupTitle;
+
+  /// No description provided for @localBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups include your local finances and are encrypted with a passphrase. Keep a copy outside this app. Losing this device or clearing app data can lose your ledger. A forgotten backup passphrase cannot be recovered.'**
+  String get localBackupNotice;
+
+  /// No description provided for @localBackupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get localBackupExport;
+
+  /// No description provided for @localRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get localRestore;
+
+  /// No description provided for @localBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup passphrase (12+ characters)'**
+  String get localBackupPassword;
+
+  /// No description provided for @localBackupConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm passphrase'**
+  String get localBackupConfirmPassword;
+
+  /// No description provided for @localBackupPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 12 characters and enter the same passphrase twice.'**
+  String get localBackupPasswordError;
+
+  /// No description provided for @localBackupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup saved.'**
+  String get localBackupSuccess;
+
+  /// No description provided for @localBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete this action. Check the file, passphrase and storage access, then try again.'**
+  String get localBackupFailed;
+
+  /// No description provided for @localRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace device data?'**
+  String get localRestoreTitle;
+
+  /// No description provided for @localRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup contains {wallets} wallets and {transactions} transactions. Restoring replaces all current local finances. Export a backup first if you want to keep them.'**
+  String localRestoreConfirm(int wallets, int transactions);
+
+  /// No description provided for @localRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Device finances restored.'**
+  String get localRestoreSuccess;
+
+  /// No description provided for @localDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete device data'**
+  String get localDeleteTitle;
+
+  /// No description provided for @localDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes the finances and PIN for this device-only account. Export a backup first if you want to keep your data.'**
+  String get localDeleteBody;
+
+  /// No description provided for @localSignOutNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device finances and PIN stay saved. Choose “Use on this device” to open them again.'**
+  String get localSignOutNotice;
 }
 
 class _AppLocalizationsDelegate

@@ -11,13 +11,15 @@ import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/feedback/error_retry_state.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
+import 'package:apsara_wallet_mobile/core/utils/uuid_generator.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_providers.dart';
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/add_tx_pickers.dart'
     show WalletBrandTile, showWalletPicker;
-import 'package:apsara_wallet_mobile/features/transactions/presentation/screens/add_transaction_screen.dart'
-    show GroupedAmountFormatter;
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/transfer_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_api.dart'
     show WalletDeleteOutcome;
@@ -32,12 +34,12 @@ import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 import 'package:apsara_wallet_mobile/core/utils/date_formatter.dart';
 
 /// A single wallet/account: an emerald balance hero and the transactions
-/// recorded against it (live from [transactionsProvider], matched by name).
+/// recorded against its stable ID.
 @RoutePage()
 class WalletDetailScreen extends ConsumerStatefulWidget {
-  const WalletDetailScreen({super.key, required this.index});
+  const WalletDetailScreen({super.key, required this.walletId});
 
-  final int index;
+  final String walletId;
 
   @override
   ConsumerState<WalletDetailScreen> createState() => _WalletDetailScreenState();
@@ -117,36 +119,39 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
         .where((w) => w.id != null && w.id != fromId)
         .toList();
     if (others.isEmpty) return;
-    final result = await showModalBottomSheet<_TransferResult>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      enableDrag: false,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.xxl),
         ),
       ),
-      builder: (_) => _TransferSheet(from: from, others: others),
+      builder: (_) => _TransferSheet(
+        from: from,
+        others: others,
+        onSave: (result) async {
+          final ok = await ref
+              .read(transferApiProvider)
+              .create(
+                requestId: result.requestId,
+                fromWalletId: fromId,
+                toWalletId: result.toWalletId,
+                amountKhr: result.amountKhr,
+                date: result.date,
+                note: result.note,
+              );
+          if (!ok) throw StateError('transfer-failed');
+          if (!mounted) return;
+          ref.invalidate(walletsProvider);
+          ref.invalidate(walletTransfersProvider(fromId));
+          ref.invalidate(walletTransfersProvider(result.toWalletId));
+        },
+      ),
     );
-    if (result == null || !mounted) return;
-    try {
-      final ok = await ref
-          .read(transferApiProvider)
-          .create(
-            fromWalletId: fromId,
-            toWalletId: result.toWalletId,
-            amountKhr: result.amountKhr,
-            date: DateTime.now(),
-            note: result.note,
-          );
-      if (!ok) throw StateError('transfer-failed');
-      ref.invalidate(walletsProvider);
-      ref.invalidate(walletTransfersProvider(fromId));
-      ref.invalidate(walletTransfersProvider(result.toWalletId));
-      if (mounted) _snack(context.l10n.transferDone);
-    } catch (_) {
-      if (mounted) _snack(context.l10n.transferFailed, error: true);
-    }
+    if (saved == true && mounted) _snack(context.l10n.transferDone);
   }
 
   Future<void> _setPrimary(Wallet wallet) async {
@@ -220,53 +225,38 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
     final now = ref.watch(nowProvider);
     final bottomSafe = MediaQuery.of(context).padding.bottom;
 
-    final wallets = ref.watch(walletsProvider).valueOrNull ?? const [];
-    if (widget.index < 0 || widget.index >= wallets.length) {
-      return const Scaffold(body: SizedBox.shrink());
+    final walletState = ref.watch(walletsProvider);
+    final wallets = walletState.valueOrNull ?? const <Wallet>[];
+    final wallet = wallets.where((w) => w.id == widget.walletId).firstOrNull;
+    if (wallet == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.walletsTitle)),
+        body: walletState.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : walletState.hasError
+            ? ErrorRetryState(onRetry: () => ref.invalidate(walletsProvider))
+            : Center(child: Text(l10n.walletDetailMissing)),
+      );
     }
-    final wallet = wallets[widget.index];
-    final balance = ref.watch(walletBalancesProvider)[wallet.name];
+    final balance = ref.watch(walletBalancesProvider)[widget.walletId];
 
     final txs = (ref.watch(transactionsProvider).valueOrNull ?? [])
-        .where((t) => t.walletName == wallet.name)
+        .where((t) => t.walletId == widget.walletId)
         .toList();
 
     // Merge this wallet's transfers into the activity feed, sorted by date.
-    final transfers = wallet.id == null
-        ? const <ApiTransfer>[]
-        : (ref.watch(walletTransfersProvider(wallet.id!)).valueOrNull ??
-              const []);
+    final transfers =
+        ref.watch(walletTransfersProvider(widget.walletId)).valueOrNull ??
+        const [];
     final nameById = {
       for (final w in wallets)
         if (w.id != null) w.id!: w.name,
     };
-    final activity = <({DateTime date, Widget tile})>[
-      for (final t in txs)
-        (
-          date: t.date,
-          tile: _ActivityTile(
-            record: t,
-            localeTag: localeTag,
-            now: now,
-            onTap: () => context.router.push(TransactionDetailRoute(id: t.id)),
-          ),
-        ),
-      for (final tr in transfers)
-        (
-          date: tr.date,
-          tile: _TransferTile(
-            transfer: tr,
-            now: now,
-            outgoing: tr.fromWalletId == wallet.id,
-            counterparty:
-                nameById[tr.fromWalletId == wallet.id
-                    ? tr.toWalletId
-                    : tr.fromWalletId] ??
-                '',
-            localeTag: localeTag,
-          ),
-        ),
-    ]..sort((a, b) => b.date.compareTo(a.date));
+    final activity =
+        <({DateTime date, TransactionRecord? tx, ApiTransfer? transfer})>[
+          for (final t in txs) (date: t.date, tx: t, transfer: null),
+          for (final tr in transfers) (date: tr.date, tx: null, transfer: tr),
+        ]..sort((a, b) => b.date.compareTo(a.date));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -287,63 +277,107 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.xxl,
-                    AppSpacing.md,
-                    AppSpacing.xxl,
-                    bottomSafe + AppSpacing.xxxl,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      FadeSlideIn(
-                        controller: _intro,
-                        start: 0.08,
-                        end: 0.5,
-                        child: _BalanceHero(
-                          wallet: wallet,
-                          balanceKhr: balance?.khr ?? wallet.balanceKhr,
-                          balanceUsd: balance?.usd ?? wallet.balanceUsd,
-                          kindLabel: _kindLabel(context, wallet.kind),
-                          balanceLabel: l10n.walletBalanceLabel,
-                          primaryLabel: l10n.walletCardPrimaryBadge,
-                        ),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.xxl,
+                        AppSpacing.md,
+                        AppSpacing.xxl,
+                        bottomSafe + AppSpacing.xxxl,
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      FadeSlideIn(
-                        controller: _intro,
-                        start: 0.18,
-                        end: 0.6,
-                        child: Text(
-                          l10n.walletRecentActivity,
-                          style: AppFont.titleMedium.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                FadeSlideIn(
+                                  controller: _intro,
+                                  start: 0.08,
+                                  end: 0.5,
+                                  child: _BalanceHero(
+                                    wallet: wallet,
+                                    balanceKhr:
+                                        balance?.khr ?? wallet.balanceKhr,
+                                    balanceUsd:
+                                        balance?.usd ?? wallet.balanceUsd,
+                                    kindLabel: _kindLabel(context, wallet.kind),
+                                    balanceLabel: l10n.walletBalanceLabel,
+                                    primaryLabel: l10n.walletCardPrimaryBadge,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xxl),
+                                FadeSlideIn(
+                                  controller: _intro,
+                                  start: 0.18,
+                                  end: 0.6,
+                                  child: Text(
+                                    l10n.walletRecentActivity,
+                                    style: AppFont.titleMedium.copyWith(
+                                      color: AppColors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                if (activity.isEmpty)
+                                  FadeSlideIn(
+                                    controller: _intro,
+                                    start: 0.24,
+                                    end: 0.7,
+                                    child: _EmptyActivity(
+                                      label: l10n.walletNoActivity,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (activity.isEmpty)
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.24,
-                          end: 0.7,
-                          child: _EmptyActivity(label: l10n.walletNoActivity),
-                        )
-                      else
-                        for (var i = 0; i < activity.length; i++) ...[
-                          if (i > 0) const SizedBox(height: AppSpacing.md),
-                          FadeSlideIn(
-                            controller: _intro,
-                            start: (0.24 + i * 0.06).clamp(0.0, 0.7),
-                            end: (0.64 + i * 0.06).clamp(0.0, 1.0),
-                            child: activity[i].tile,
+                          SliverList.separated(
+                            itemCount: activity.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.md),
+                            itemBuilder: (_, i) {
+                              final row = activity[i];
+                              final tx = row.tx;
+                              final Widget tile;
+                              if (tx != null) {
+                                tile = _ActivityTile(
+                                  record: tx,
+                                  localeTag: localeTag,
+                                  now: now,
+                                  onTap: () => context.router.push(
+                                    TransactionDetailRoute(id: tx.id),
+                                  ),
+                                );
+                              } else {
+                                final transfer = row.transfer!;
+                                final outgoing =
+                                    transfer.fromWalletId == widget.walletId;
+                                final counterpartyId = outgoing
+                                    ? transfer.toWalletId
+                                    : transfer.fromWalletId;
+                                tile = _TransferTile(
+                                  transfer: transfer,
+                                  now: now,
+                                  outgoing: outgoing,
+                                  counterparty: nameById[counterpartyId] ?? '',
+                                  localeTag: localeTag,
+                                );
+                              }
+                              return FadeSlideIn(
+                                controller: _intro,
+                                start: (0.24 + i * 0.06).clamp(0.0, 0.7),
+                                end: (0.64 + i * 0.06).clamp(0.0, 1.0),
+                                child: tile,
+                              );
+                            },
                           ),
                         ],
-                    ],
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -511,19 +545,10 @@ class _BalanceHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.holSilk,
+      borderRadius: BorderRadius.circular(AppRadius.xxl),
       padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.circular(AppRadius.xxl),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -823,22 +848,31 @@ class _TransferTile extends StatelessWidget {
 /// The chosen transfer: destination wallet + amount (+ optional note).
 class _TransferResult {
   const _TransferResult({
+    required this.requestId,
     required this.toWalletId,
     required this.amountKhr,
+    required this.date,
     this.note,
   });
 
+  final String requestId;
   final String toWalletId;
   final int amountKhr;
+  final DateTime date;
   final String? note;
 }
 
 /// Bottom sheet: move money from [from] to one of [others].
 class _TransferSheet extends StatefulWidget {
-  const _TransferSheet({required this.from, required this.others});
+  const _TransferSheet({
+    required this.from,
+    required this.others,
+    required this.onSave,
+  });
 
   final Wallet from;
   final List<Wallet> others;
+  final Future<void> Function(_TransferResult result) onSave;
 
   @override
   State<_TransferSheet> createState() => _TransferSheetState();
@@ -848,6 +882,10 @@ class _TransferSheetState extends State<_TransferSheet> {
   final TextEditingController _amount = TextEditingController();
   final TextEditingController _note = TextEditingController();
   late Wallet _to = widget.others.first;
+  late final String _requestId = UuidGenerator.generate();
+  late final DateTime _date = DateTime.now();
+  bool _saving = false;
+  bool _saveFailed = false;
 
   @override
   void dispose() {
@@ -868,110 +906,141 @@ class _TransferSheetState extends State<_TransferSheet> {
     setState(() => _to = picked);
   }
 
-  void _save() {
-    Navigator.of(context).pop(
-      _TransferResult(
-        toWalletId: _to.id!,
-        amountKhr: _amountKhr,
-        note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-      ),
-    );
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _saveFailed = false;
+    });
+    try {
+      await widget.onSave(
+        _TransferResult(
+          requestId: _requestId,
+          toWalletId: _to.id!,
+          amountKhr: _amountKhr,
+          date: _date,
+          note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _saveFailed = true;
+      });
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final keyboard = MediaQuery.of(context).viewInsets.bottom;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.lg,
-          AppSpacing.xxl,
-          AppSpacing.xxl + keyboard,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
+    return PopScope(
+      canPop: !_saving,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+            AppSpacing.xxl + keyboard,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: Text(
+                    l10n.transferTitle,
+                    style: AppFont.titleMedium.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _label(l10n.transferFrom),
+                const SizedBox(height: AppSpacing.sm),
+                _walletRow(widget.from, onTap: null),
+                const SizedBox(height: AppSpacing.lg),
+                _label(l10n.transferTo),
+                const SizedBox(height: AppSpacing.sm),
+                _walletRow(_to, onTap: _saving ? null : _pickTo),
+                const SizedBox(height: AppSpacing.xl),
+                _label(l10n.addTxAmount),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Center(
-                child: Text(
-                  l10n.transferTitle,
-                  style: AppFont.titleMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              _label(l10n.transferFrom),
-              const SizedBox(height: AppSpacing.sm),
-              _walletRow(widget.from, onTap: null),
-              const SizedBox(height: AppSpacing.lg),
-              _label(l10n.transferTo),
-              const SizedBox(height: AppSpacing.sm),
-              _walletRow(_to, onTap: _pickTo),
-              const SizedBox(height: AppSpacing.xl),
-              _label(l10n.addTxAmount),
-              const SizedBox(height: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      'KHR',
-                      style: AppFont.labelLarge.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: TextField(
-                        controller: _amount,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          GroupedAmountFormatter(decimal: false),
-                        ],
-                        onChanged: (_) => setState(() {}),
-                        style: AppFont.titleMedium.copyWith(
-                          color: AppColors.textPrimary,
+                  child: Row(
+                    children: [
+                      Text(
+                        'KHR',
+                        style: AppFont.labelLarge.copyWith(
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w700,
                         ),
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          hintText: '0',
-                          contentPadding: EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: TextField(
+                          controller: _amount,
+                          enabled: !_saving,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            GroupedAmountFormatter(decimal: false),
+                          ],
+                          onChanged: (_) => setState(() {}),
+                          style: AppFont.titleMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            filled: false,
+                            border: InputBorder.none,
+                            hintText: '0',
+                            contentPadding: EdgeInsets.symmetric(vertical: 16),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              PrimaryButton(
-                label: l10n.transferAction,
-                onPressed: _amountKhr > 0 ? _save : null,
-              ),
-            ],
+                const SizedBox(height: AppSpacing.xxl),
+                if (_saveFailed) ...[
+                  Text(
+                    l10n.transferFailed,
+                    style: AppFont.bodySmall.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                PrimaryButton(
+                  label: l10n.transferAction,
+                  loading: _saving,
+                  onPressed: _amountKhr > 0 ? _save : null,
+                ),
+              ],
+            ),
           ),
         ),
       ),

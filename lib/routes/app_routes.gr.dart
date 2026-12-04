@@ -668,11 +668,11 @@ class TransactionsListRoute extends PageRouteInfo<void> {
 class WalletDetailRoute extends PageRouteInfo<WalletDetailRouteArgs> {
   WalletDetailRoute({
     Key? key,
-    required int index,
+    required String walletId,
     List<PageRouteInfo>? children,
   }) : super(
          WalletDetailRoute.name,
-         args: WalletDetailRouteArgs(key: key, index: index),
+         args: WalletDetailRouteArgs(key: key, walletId: walletId),
          initialChildren: children,
        );
 
@@ -682,32 +682,32 @@ class WalletDetailRoute extends PageRouteInfo<WalletDetailRouteArgs> {
     name,
     builder: (data) {
       final args = data.argsAs<WalletDetailRouteArgs>();
-      return WalletDetailScreen(key: args.key, index: args.index);
+      return WalletDetailScreen(key: args.key, walletId: args.walletId);
     },
   );
 }
 
 class WalletDetailRouteArgs {
-  const WalletDetailRouteArgs({this.key, required this.index});
+  const WalletDetailRouteArgs({this.key, required this.walletId});
 
   final Key? key;
 
-  final int index;
+  final String walletId;
 
   @override
   String toString() {
-    return 'WalletDetailRouteArgs{key: $key, index: $index}';
+    return 'WalletDetailRouteArgs{key: $key, walletId: $walletId}';
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! WalletDetailRouteArgs) return false;
-    return key == other.key && index == other.index;
+    return key == other.key && walletId == other.walletId;
   }
 
   @override
-  int get hashCode => key.hashCode ^ index.hashCode;
+  int get hashCode => key.hashCode ^ walletId.hashCode;
 }
 
 /// generated route for

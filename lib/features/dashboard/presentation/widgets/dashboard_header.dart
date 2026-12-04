@@ -1,33 +1,26 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'package:apsara_wallet_mobile/core/constants/app_constant.dart';
-import 'package:apsara_wallet_mobile/core/constants/asset_path_constant.dart';
 import 'package:apsara_wallet_mobile/core/enums/currency_enum.dart';
 import 'package:apsara_wallet_mobile/core/extensions/buildcontext_extension.dart';
 import 'package:apsara_wallet_mobile/core/providers/money_format_provider.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
-import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_durations.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/data/dashboard_data.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/controls/language_switcher.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/count_up_text.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/shimmer_sweep.dart';
 
-/// The emerald hero at the top of the dashboard: greeting, notifications,
-/// the drifting apsara brand mark, and the total-balance readout with a
-/// privacy toggle.
+/// Greeting, notifications, and the dashboard balance over Angkor Wat.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({
     super.key,
     required this.data,
-    required this.ambient,
     required this.balanceHidden,
     required this.onToggleBalance,
     required this.onTapBell,
@@ -36,7 +29,6 @@ class DashboardHeader extends StatelessWidget {
   });
 
   final DashboardData data;
-  final AnimationController ambient;
   final bool balanceHidden;
   final VoidCallback onToggleBalance;
   final VoidCallback onTapBell;
@@ -47,50 +39,22 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.of(context).padding.top;
-
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppGradients.emerald,
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadius.xxl),
-          bottomRight: Radius.circular(AppRadius.xxl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x330B5B3D),
-            blurRadius: 24,
-            offset: Offset(0, 12),
-          ),
-        ],
+    return KhmerArtworkSurface(
+      artwork: KhmerArtwork.angkorSunset,
+      borderRadius: KhmerArtworkSurface.headerRadius,
+      // Reserve space for the action cards over the lower edge.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.lg,
+        AppSpacing.xxl,
+        AppSpacing.huge + AppSpacing.xxl,
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // --- Drifting apsara brand mark (soft, top-right) ----------------
-          Positioned(
-            top: topInset + 6,
-            right: -14,
-            child: _FloatingApsara(ambient: ambient),
-          ),
-
-          Padding(
-            // Extra bottom room so the USD line clears the action cards
-            // that float up over the header's lower edge.
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xxl,
-              topInset + AppSpacing.lg,
-              AppSpacing.xxl,
-              AppSpacing.huge + AppSpacing.xxl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _greetingRow(context),
-                const SizedBox(height: AppSpacing.xxl),
-                _balanceBlock(context),
-              ],
-            ),
-          ),
+          _greetingRow(context),
+          const SizedBox(height: AppSpacing.xxl),
+          _balanceBlock(context),
         ],
       ),
     );
@@ -327,68 +291,13 @@ class _BellButton extends StatelessWidget {
                     color: AppGradients.goldCore,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppGradients.emeraldCore,
+                      color: KhmerArtworkSurface.backgroundColor,
                       width: 1.5,
                     ),
                   ),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The brand apsara mark, gently bobbing and breathing a gold halo — driven
-/// by the shared ambient loop so the header always feels alive.
-class _FloatingApsara extends StatelessWidget {
-  const _FloatingApsara({required this.ambient});
-
-  final AnimationController ambient;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: ambient,
-      builder: (context, child) {
-        final phase = ambient.value * 2 * math.pi;
-        final pulse = 0.75 + 0.25 * math.sin(phase * 2);
-        return Transform.translate(
-          offset: Offset(0, 4 * math.sin(phase)),
-          child: SizedBox(
-            width: 150,
-            height: 150,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppGradients.goldLight.withValues(alpha: 0.22 * pulse),
-                        AppGradients.goldLight.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
-                ),
-                child!,
-              ],
-            ),
-          ),
-        );
-      },
-      child: Opacity(
-        opacity: 0.92,
-        child: Image.asset(
-          AssetPathConstant.logo,
-          width: 118,
-          height: 118,
-          fit: BoxFit.contain,
-          semanticLabel: '${AppConstants.appName} emblem',
         ),
       ),
     );

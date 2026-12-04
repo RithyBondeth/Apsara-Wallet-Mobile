@@ -57,6 +57,9 @@ dependencies:
   path_provider: ^2.1.5
   sentry_flutter: ^9.0.0
   app_links: ^7.2.1
+  cryptography: ^2.9.0
+  file_picker: ^8.1.7
+  flutter_web_auth_2: ^5.1.0
 
 dev_dependencies:
   flutter_test:
@@ -96,6 +99,7 @@ flutter:
     - assets/backgrounds/onboardings/
     - assets/logos/
     - assets/google_fonts/
+    - assets/fonts/licenses/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -123,10 +127,29 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
+  # Khmer face, used as AppFont's fallback behind Ubuntu. Declared here rather
+  # than loaded through google_fonts so all four weights share one family and
+  # Flutter matches the weight a style asks for — google_fonts registers each
+  # weight as its own family, which would pin Khmer to a single weight. The
+  # files are Google Fonts' own static cuts (the ones google_fonts 8.2.1
+  # fetches), bundled so Khmer renders offline from the first launch.
+  fonts:
+    - family: Kantumruy Pro
+      fonts:
+        - asset: assets/fonts/KantumruyPro-Regular.ttf
+        - asset: assets/fonts/KantumruyPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/KantumruyPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/KantumruyPro-Bold.ttf
+          weight: 700
+
 flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/logos/app_icon.png
   adaptive_icon_background: "#0B5B3D"
   adaptive_icon_foreground: assets/logos/app_icon_foreground.png
+  # The foreground artwork already includes padding for launcher masks.
+  adaptive_icon_foreground_inset: 4
   remove_alpha_ios: true

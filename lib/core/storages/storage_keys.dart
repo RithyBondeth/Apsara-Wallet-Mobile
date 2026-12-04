@@ -30,7 +30,8 @@ class StorageKeys {
   // ==================================================
   // NOTIFICATION PREFERENCES
   // ==================================================
-  static const String notifPush = 'notif_push';
+  // Keep the existing stored preference when upgrading the app.
+  static const String notifUnreadBadge = 'notif_push';
   static const String notifTransactionAlerts = 'notif_transaction_alerts';
   static const String notifBudgetWarnings = 'notif_budget_warnings';
   static const String notifPromotions = 'notif_promotions';
@@ -50,7 +51,8 @@ class StorageKeys {
   // ==================================================
   // CACHE
   // ==================================================
-  static const String cachedTransactions = 'cached_transactions';
+  static const String cachedTransactions = 'cached_transactions_v2';
+  static const String legacyCachedTransactions = 'cached_transactions';
   static const String cachedWallets = 'cached_wallets';
   static const String cachedCategories = 'cached_categories';
   static const String cachedBudget = 'cached_budget';

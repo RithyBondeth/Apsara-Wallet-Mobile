@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,11 +7,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:apsara_wallet_mobile/core/constants/asset_path_constant.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/login_screen.dart';
+import 'package:apsara_wallet_mobile/features/auth/data/auth_models.dart';
+import 'package:apsara_wallet_mobile/features/auth/data/auth_repository.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:apsara_wallet_mobile/features/auth/presentation/screens/welcome_screen.dart';
 
 Widget _wrap(Widget child) {
   return ProviderScope(
+    overrides: [
+      enabledSocialProvidersProvider.overrideWith(
+        (_) => const [SocialProvider.google, SocialProvider.telegram],
+      ),
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -32,6 +40,24 @@ Future<void> _precache(WidgetTester tester, List<String> assets) async {
 }
 
 void main() {
+  test('iOS sign-in does not load social providers', () async {
+    final previousPlatform = debugDefaultTargetPlatformOverride;
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = previousPlatform);
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWith(
+          (_) => throw StateError('iOS should not request social providers'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    expect(
+      await container.read(enabledSocialProvidersProvider.future),
+      isEmpty,
+    );
+  });
+
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
