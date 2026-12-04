@@ -252,7 +252,11 @@ class LocalLedger {
     }
   }
 
-  static Row _new(Row data) => {...data, 'id': _uuid.v4(), 'createdAt': _now()};
+  static Row _new(Row data, {String? id}) => {
+    ...data,
+    'id': id ?? _uuid.v4(),
+    'createdAt': _now(),
+  };
   static void notify(Row s, String type, Row data) {
     final list = s['notifications'] as List;
     list.insert(
@@ -501,10 +505,38 @@ class LocalLedger {
     if (table == 'transfers' && previous != null) {
       throw LocalLedgerError('Transfers cannot be edited');
     }
+    final writableFields = fields[table]!;
+    String? requestId;
+    final suppliedRequestId = data['requestId'];
+    if (table == 'transactions' &&
+        method == 'POST' &&
+        id == null &&
+        suppliedRequestId != null) {
+      if (suppliedRequestId is! String ||
+          !Uuid.isValidUUID(fromString: suppliedRequestId)) {
+        throw LocalLedgerError('Invalid transaction save ID');
+      }
+      // Use the caller's save ID as the transaction ID so a retry can find
+      // the committed expense after the encrypted ledger is reopened.
+      requestId = suppliedRequestId.toLowerCase();
+      final saved = rows(
+        s,
+        table,
+      ).where((r) => r['id'] == requestId).firstOrNull;
+      if (saved != null) {
+        if (writableFields.any((field) => saved[field] != data[field])) {
+          throw LocalLedgerError(
+            'This save ID was used for another transaction',
+            409,
+          );
+        }
+        return saved;
+      }
+    }
     final previousDue = previous?['nextDue'] as String?;
-    final row = previous ?? _new({});
+    final row = previous ?? _new({}, id: requestId);
     if (table == 'transactions' && previous != null) _effect(s, previous, -1);
-    for (final key in fields[table]!) {
+    for (final key in writableFields) {
       if (data.containsKey(key)) row[key] = data[key];
     }
     if (previous == null) {

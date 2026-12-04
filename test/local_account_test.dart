@@ -152,6 +152,52 @@ void main() {
     },
   );
   test(
+    'repeated receipt saves debit the wallet once, even after reopening',
+    () async {
+      final w = await wallet(10000);
+      final receipt = {
+        'requestId': '8aae35d9-0aba-4e09-9bb0-04c7c94a2739',
+        'walletId': w['id'],
+        'categoryId': await category(),
+        'title': 'Sample receipt',
+        'amountKhr': 500,
+        'type': 'expense',
+        'date': '2026-12-04T00:00:00Z',
+      };
+      final [first, duplicate] = await Future.wait([
+        post('/transactions', receipt),
+        post('/transactions', receipt),
+      ]);
+      expect(duplicate['id'], first['id']);
+      expect((await wallets()).single['balanceKhr'], 9500);
+
+      final reopened = LocalStore(
+        file: () async => file,
+        key: (_) async => key,
+      );
+      final reopenedApi = LocalApiClient(reopened);
+      final retry = await reopenedApi.post<Row>('/transactions', data: receipt);
+      expect(retry.success, isTrue);
+      expect(retry.data?['id'], first['id']);
+      final conflict = await reopenedApi.post<Row>(
+        '/transactions',
+        data: {...receipt, 'amountKhr': 750},
+      );
+      expect(conflict.statusCode, 409);
+      final state = await reopened.snapshot();
+      expect(LocalLedger.transactionHistory(state), hasLength(1));
+      expect(LocalLedger.rows(state, 'wallets').single['balanceKhr'], 9500);
+
+      final separateExpense = await reopenedApi.post<Row>(
+        '/transactions',
+        data: {...receipt, 'requestId': '8aae35d9-0aba-4e09-9bb0-04c7c94a2740'},
+      );
+      expect(separateExpense.success, isTrue);
+      expect(separateExpense.data?['id'], isNot(first['id']));
+      expect((await wallets()).single['balanceKhr'], 9000);
+    },
+  );
+  test(
     'tampered ciphertext and wrong keys fail without resetting data',
     () async {
       final original = await file.readAsString();

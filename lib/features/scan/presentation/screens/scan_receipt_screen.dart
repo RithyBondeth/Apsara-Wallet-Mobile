@@ -274,7 +274,7 @@ class _ScanReceiptScreenState extends ConsumerState<ScanReceiptScreen>
       AppGradients.emeraldCore,
       LucideIcons.check,
     );
-    context.router.maybePop();
+    await context.router.maybePop();
   }
 
   void _showSnack(String message, Color color, IconData icon) {

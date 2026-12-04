@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,6 +9,7 @@ import 'package:apsara_wallet_mobile/features/scan/data/receipt_category.dart';
 import 'package:apsara_wallet_mobile/features/scan/data/scanned_receipt.dart';
 import 'package:apsara_wallet_mobile/features/scan/presentation/widgets/receipt_review_sheet.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 
 /// The review sheet with a receipt that actually has a total and line items —
 /// the shape every real OCR result has. It crashed on first use in the field
@@ -51,7 +54,9 @@ void main() {
       _wrap(
         ReceiptReviewSheet(
           receipt: ScannedReceipt.sample,
-          onSave: (r) => saved = r,
+          onSave: (r) async {
+            saved = r;
+          },
           onRetake: () {},
         ),
       ),
@@ -81,13 +86,45 @@ void main() {
     expect(saved?.total, 32.33);
   });
 
+  testWidgets('ignores repeated Save Expense taps while saving', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    final pendingSave = Completer<void>();
+    var saves = 0;
+    await tester.pumpWidget(
+      _wrap(
+        ReceiptReviewSheet(
+          receipt: ScannedReceipt.sample,
+          onSave: (_) {
+            saves++;
+            return pendingSave.future;
+          },
+          onRetake: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byType(PrimaryButton);
+    await tester.tap(saveButton);
+    await tester.tap(saveButton);
+    await tester.pump();
+    expect(saves, 1);
+    expect(tester.widget<PrimaryButton>(saveButton).loading, isTrue);
+
+    pendingSave.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<PrimaryButton>(saveButton).loading, isFalse);
+  });
+
   testWidgets('category chips are Khmer in Khmer', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     await tester.pumpWidget(
       _wrap(
         ReceiptReviewSheet(
           receipt: ScannedReceipt.sample,
-          onSave: (_) {},
+          onSave: (_) async {},
           onRetake: () {},
         ),
         locale: const Locale('km'),
