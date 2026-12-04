@@ -2816,11 +2816,11 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get settingsSectionNotifications;
 
-  /// No description provided for @settingsPushNotifications.
+  /// No description provided for @settingsUnreadBadge.
   ///
   /// In en, this message translates to:
-  /// **'Push Notifications'**
-  String get settingsPushNotifications;
+  /// **'Unread badge'**
+  String get settingsUnreadBadge;
 
   /// No description provided for @settingsTransactionAlerts.
   ///
@@ -3185,7 +3185,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletDeleteHasTransactions.
   ///
   /// In en, this message translates to:
-  /// **'This wallet still has transactions. Move or delete them first.'**
+  /// **'This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.'**
   String get walletDeleteHasTransactions;
 
   /// No description provided for @walletDeleteFailed.

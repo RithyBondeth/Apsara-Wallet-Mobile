@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -75,16 +76,16 @@ class AnalyticsData {
     required String localeTag,
   }) {
     final (start, buckets, byMonth) = _window(anchor, range);
-    final startDay = DateTime(start.year, start.month, start.day);
+    final startDay = DateTime.utc(start.year, start.month, start.day);
     final end = byMonth
-        ? DateTime(start.year + 1, 1, 1)
+        ? DateTime.utc(start.year + 1, 1, 1)
         : startDay.add(Duration(days: buckets));
 
     final expenses = ledger.where(
       (t) =>
           t.type == ETransactionType.expense &&
-          !t.date.isBefore(start) &&
-          t.date.isBefore(end),
+          !reportingDate(t.date).isBefore(start) &&
+          reportingDate(t.date).isBefore(end),
     );
 
     var total = 0;
@@ -93,6 +94,7 @@ class AnalyticsData {
     final trend = List<double>.filled(buckets, 0);
 
     for (final t in expenses) {
+      final date = reportingDate(t.date);
       total += t.amountKhr;
       amountBySlug.update(
         t.category.id,
@@ -102,11 +104,11 @@ class AnalyticsData {
       catBySlug.putIfAbsent(t.category.id, () => t.category);
 
       final idx = byMonth
-          ? t.date.month - 1
-          : DateTime(
-              t.date.year,
-              t.date.month,
-              t.date.day,
+          ? date.month - 1
+          : DateTime.utc(
+              date.year,
+              date.month,
+              date.day,
             ).difference(startDay).inDays;
       if (idx >= 0 && idx < buckets) trend[idx] += t.amountKhr.toDouble();
     }
@@ -157,22 +159,22 @@ class AnalyticsData {
   switch (range) {
     case AnalyticsRange.week:
       // Monday of the anchor's week (weekday: Mon=1 … Sun=7).
-      final monday = DateTime(
+      final monday = DateTime.utc(
         anchor.year,
         anchor.month,
         anchor.day,
       ).subtract(Duration(days: anchor.weekday - 1));
       return (monday, 7, false);
     case AnalyticsRange.month:
-      final start = DateTime(anchor.year, anchor.month, 1);
-      final days = DateTime(
+      final start = DateTime.utc(anchor.year, anchor.month, 1);
+      final days = DateTime.utc(
         anchor.year,
         anchor.month + 1,
         1,
       ).difference(start).inDays;
       return (start, days, false);
     case AnalyticsRange.year:
-      return (DateTime(anchor.year, 1, 1), 12, true);
+      return (DateTime.utc(anchor.year, 1, 1), 12, true);
   }
 }
 
@@ -211,7 +213,7 @@ List<String> _axisLabels(
     for (final i in indices)
       fmt.format(
         range == AnalyticsRange.year
-            ? DateTime(start.year, 1 + i)
+            ? DateTime.utc(start.year, 1 + i)
             : start.add(Duration(days: i)),
       ),
   ];

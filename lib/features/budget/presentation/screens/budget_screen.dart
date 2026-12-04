@@ -17,8 +17,7 @@ import 'package:apsara_wallet_mobile/features/budget/data/budget_data.dart';
 import 'package:apsara_wallet_mobile/features/budget/data/budget_providers.dart';
 import 'package:apsara_wallet_mobile/features/categories/data/category_api.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_categories.dart';
-import 'package:apsara_wallet_mobile/features/transactions/presentation/screens/add_transaction_screen.dart'
-    show GroupedAmountFormatter;
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/add_tx_pickers.dart';
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/picker_row.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';

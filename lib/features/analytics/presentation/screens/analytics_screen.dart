@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,7 +90,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
   @override
   void initState() {
     super.initState();
-    _period = ref.read(nowProvider);
+    _period = reportingDate(ref.read(nowProvider));
     _intro = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1300),

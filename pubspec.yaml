@@ -150,4 +150,6 @@ flutter_launcher_icons:
   image_path: assets/logos/app_icon.png
   adaptive_icon_background: "#0B5B3D"
   adaptive_icon_foreground: assets/logos/app_icon_foreground.png
+  # The foreground artwork already includes padding for launcher masks.
+  adaptive_icon_foreground_inset: 4
   remove_alpha_ios: true

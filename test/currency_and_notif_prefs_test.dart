@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/currency_enum.dart';
 import 'package:apsara_wallet_mobile/core/providers/money_format_provider.dart';
 import 'package:apsara_wallet_mobile/core/providers/notification_prefs_provider.dart';
 import 'package:apsara_wallet_mobile/features/notifications/data/notification_models.dart';
 import 'package:apsara_wallet_mobile/features/notifications/data/notifications_providers.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 
 void main() {
   group('MoneyFormatter', () {
@@ -23,6 +25,27 @@ void main() {
       expect(m.format(10000), r'$2.50');
       expect(m.number(8000), '2.00');
       expect(m.code, r'$');
+    });
+  });
+
+  group('GroupedAmountFormatter', () {
+    test('groups mixed Khmer and ASCII digits and preserves dollar cents', () {
+      const formatter = GroupedAmountFormatter(decimal: true);
+      final value = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(text: '១2៣៤.៥៦'),
+      );
+      expect(value.text, '1,234.56');
+    });
+
+    test('continues to reject fractional riel amounts', () {
+      const formatter = GroupedAmountFormatter(decimal: false);
+      const previous = TextEditingValue(text: '12');
+      final value = formatter.formatEditUpdate(
+        previous,
+        const TextEditingValue(text: '១២.៥'),
+      );
+      expect(value, previous);
     });
   });
 
@@ -83,11 +106,31 @@ void main() {
     });
 
     test(
-      'push off zeroes the unread bell count but inbox still filters',
+      'disabling the unread badge leaves inbox notifications visible',
       () async {
-        final c = containerWith(const NotificationPrefs(push: false));
+        final c = containerWith(
+          const NotificationPrefs(showUnreadBadge: false),
+        );
         await c.read(notificationsProvider.future);
         expect(c.read(unreadNotificationsProvider), 0);
+        expect(c.read(visibleNotificationsProvider).valueOrNull, hasLength(3));
+      },
+    );
+
+    test(
+      'the unread badge keeps the saved preference from older versions',
+      () async {
+        SharedPreferences.setMockInitialValues({'notif_push': false});
+        final prefs = await NotificationPrefsNotifier.loadSaved();
+        expect(prefs.showUnreadBadge, isFalse);
+
+        final notifier = NotificationPrefsNotifier(prefs);
+        addTearDown(notifier.dispose);
+        await notifier.setShowUnreadBadge(true);
+        expect(
+          (await NotificationPrefsNotifier.loadSaved()).showUnreadBadge,
+          isTrue,
+        );
       },
     );
   });

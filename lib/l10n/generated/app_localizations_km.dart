@@ -1513,7 +1513,7 @@ class AppLocalizationsKm extends AppLocalizations {
   String get settingsSectionNotifications => 'ការជូនដំណឹង';
 
   @override
-  String get settingsPushNotifications => 'ការជូនដំណឹងផុស';
+  String get settingsUnreadBadge => 'សញ្ញាជូនដំណឹងមិនទាន់អាន';
 
   @override
   String get settingsTransactionAlerts => 'ការជូនដំណឹងប្រតិបត្តិការ';
@@ -1716,7 +1716,7 @@ class AppLocalizationsKm extends AppLocalizations {
 
   @override
   String get walletDeleteHasTransactions =>
-      'កាបូបនេះនៅមានប្រតិបត្តិការ។ សូមផ្លាស់ទី ឬលុបពួកវាជាមុនសិន។';
+      'កាបូបនេះភ្ជាប់នឹងប្រតិបត្តិការ ការផ្ទេរប្រាក់ ឬកំណត់ត្រាដែលកើតឡើងដដែលៗ ហើយមិនអាចលុបបានទេ។';
 
   @override
   String get walletDeleteFailed => 'មិនអាចលុបកាបូបបានទេ។ សូមព្យាយាមម្តងទៀត។';

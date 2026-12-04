@@ -423,7 +423,6 @@ final enabledSocialProvidersProvider =
       if (kIsWeb ||
           !const {
             TargetPlatform.android,
-            TargetPlatform.iOS,
             TargetPlatform.macOS,
           }.contains(defaultTargetPlatform)) {
         return const [];

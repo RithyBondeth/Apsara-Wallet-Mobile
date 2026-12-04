@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -77,9 +78,8 @@ class DashboardData {
   /// truth. [balanceKhr]/[balanceUsd] come from the wallet totals; the month
   /// figures and recent list are computed from [ledger] (newest-first).
   ///
-  /// The "current month" is anchored to the most recent transaction (mirroring
-  /// the Insights engine) rather than the wall clock, so both the seeded sample
-  /// and live data read meaningfully and stay deterministic under test. The
+  /// The current month follows the Cambodia calendar and the supplied clock.
+  /// Tests inject their clock explicitly. The
   /// budget bar shows this month's spend against [budgetKhr] when a caller
   /// supplies one, otherwise against this month's **income** (a "don't spend
   /// more than you earn" target — the dashboard uses this so its figure agrees
@@ -101,7 +101,7 @@ class DashboardData {
         userName: userName,
         balanceKhr: balanceKhr,
         balanceUsd: balanceUsd,
-        monthLabel: DateFormat.yMMMM(localeTag).format(now),
+        monthLabel: DateFormat.yMMMM(localeTag).format(reportingDate(now)),
         monthIncomeKhr: 0,
         monthExpenseKhr: 0,
         budgetKhr: budgetKhr,
@@ -110,12 +110,8 @@ class DashboardData {
       );
     }
 
-    final anchor = ledger
-        .map((t) => t.date)
-        .reduce((a, b) => a.isAfter(b) ? a : b);
-    final monthStart = DateTime(anchor.year, anchor.month);
-    bool inMonth(DateTime d) =>
-        d.year == monthStart.year && d.month == monthStart.month;
+    final monthStart = reportingDate(now);
+    bool inMonth(DateTime d) => reportingMonth(d) == reportingMonth(now);
 
     final monthTxs = ledger.where((t) => inMonth(t.date));
     final incomeKhr = monthTxs

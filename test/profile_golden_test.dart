@@ -65,6 +65,7 @@ void main() {
     await tester.pumpWidget(_wrap(const SettingsScreen()));
     await tester.pump(const Duration(milliseconds: 1300));
     await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
+    expect(find.text('Unread badge'), findsOneWidget);
     await expectLater(
       find.byType(SettingsScreen),
       matchesGoldenFile('goldens/settings_settled.png'),

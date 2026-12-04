@@ -1510,7 +1510,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionNotifications => 'Notifications';
 
   @override
-  String get settingsPushNotifications => 'Push Notifications';
+  String get settingsUnreadBadge => 'Unread badge';
 
   @override
   String get settingsTransactionAlerts => 'Transaction Alerts';
@@ -1714,7 +1714,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletDeleteHasTransactions =>
-      'This wallet still has transactions. Move or delete them first.';
+      'This wallet is linked to transactions, transfers, or recurring entries and can’t be deleted.';
 
   @override
   String get walletDeleteFailed =>

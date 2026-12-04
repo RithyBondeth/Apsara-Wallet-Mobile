@@ -16,8 +16,7 @@ import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.
 import 'package:apsara_wallet_mobile/features/profile/data/savings_goal.dart';
 import 'package:apsara_wallet_mobile/features/profile/data/savings_goals_providers.dart';
 import 'package:apsara_wallet_mobile/features/profile/data/savings_icon_choices.dart';
-import 'package:apsara_wallet_mobile/features/transactions/presentation/screens/add_transaction_screen.dart'
-    show GroupedAmountFormatter;
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/empty_state.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/count_up_text.dart';

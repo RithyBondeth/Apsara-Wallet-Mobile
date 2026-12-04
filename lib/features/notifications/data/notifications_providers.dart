@@ -77,11 +77,10 @@ final visibleNotificationsProvider =
           );
     });
 
-/// Count of unread (visible) notifications, for the dashboard bell dot. Returns
-/// 0 when the master push toggle is off (no nudge) or while loading.
+/// Count of visible unread notifications for the dashboard bell badge.
 final unreadNotificationsProvider = Provider<int>((ref) {
   final prefs = ref.watch(notificationPrefsProvider);
-  if (!prefs.push) return 0;
+  if (!prefs.showUnreadBadge) return 0;
   final items = ref.watch(visibleNotificationsProvider).valueOrNull ?? const [];
   return items.where((n) => !n.read).length;
 });
@@ -107,19 +106,12 @@ final insightAutoPostProvider = FutureProvider<void>((ref) async {
   final api = ref.watch(notificationApiProvider);
   final posted = ref.watch(_insightPeriodsPostedProvider);
   final now = ref.watch(nowProvider);
-  final isLocal =
-      ref.watch(accountSessionProvider)?.startsWith('local:') == true;
   final ledger = await ref.watch(transactionsProvider.future);
-  final month = isLocal
-      ? reportingMonth(now)
-      : '${now.year}-${now.month.toString().padLeft(2, '0')}';
+  final month = reportingMonth(now);
   if (posted.contains(month)) return;
   final monthExpenses = ledger.where(
     (t) =>
-        t.type == ETransactionType.expense &&
-        (isLocal
-            ? reportingMonth(t.date) == month
-            : t.date.year == now.year && t.date.month == now.month),
+        t.type == ETransactionType.expense && reportingMonth(t.date) == month,
   );
   final count = monthExpenses.length;
   if (count == 0) return;

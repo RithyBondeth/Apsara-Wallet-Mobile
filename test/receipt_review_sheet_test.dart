@@ -42,7 +42,7 @@ void main() {
     addTearDown(() => FlutterError.onError = oldOnError);
   });
 
-  testWidgets('renders a scanned receipt with a total and items', (
+  testWidgets('renders a scanned receipt and saves Khmer amount edits', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -66,6 +66,19 @@ void main() {
     expect(find.text('Groceries'), findsWidgets);
     expect(find.text('Dining'), findsOneWidget);
     expect(saved, isNull);
+
+    final amounts = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.hintText == '0.00',
+    );
+    await tester.ensureVisible(amounts.first);
+    await tester.enterText(amounts.first, '៩.៧៥');
+    await tester.ensureVisible(amounts.last);
+    await tester.enterText(amounts.last, '៣២.៣៣');
+    await tester.tap(find.text('Save Expense'));
+    await tester.pump();
+
+    expect(saved?.items.first.amount, 9.75);
+    expect(saved?.total, 32.33);
   });
 
   testWidgets('category chips are Khmer in Khmer', (tester) async {

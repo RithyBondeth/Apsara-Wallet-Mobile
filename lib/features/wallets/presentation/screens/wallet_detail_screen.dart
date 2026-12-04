@@ -14,12 +14,12 @@ import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/error_retry_state.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
+import 'package:apsara_wallet_mobile/core/utils/uuid_generator.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_providers.dart';
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/add_tx_pickers.dart'
     show WalletBrandTile, showWalletPicker;
-import 'package:apsara_wallet_mobile/features/transactions/presentation/screens/add_transaction_screen.dart'
-    show GroupedAmountFormatter;
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/transfer_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_api.dart'
     show WalletDeleteOutcome;
@@ -119,36 +119,39 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
         .where((w) => w.id != null && w.id != fromId)
         .toList();
     if (others.isEmpty) return;
-    final result = await showModalBottomSheet<_TransferResult>(
+    final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      enableDrag: false,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.xxl),
         ),
       ),
-      builder: (_) => _TransferSheet(from: from, others: others),
+      builder: (_) => _TransferSheet(
+        from: from,
+        others: others,
+        onSave: (result) async {
+          final ok = await ref
+              .read(transferApiProvider)
+              .create(
+                requestId: result.requestId,
+                fromWalletId: fromId,
+                toWalletId: result.toWalletId,
+                amountKhr: result.amountKhr,
+                date: result.date,
+                note: result.note,
+              );
+          if (!ok) throw StateError('transfer-failed');
+          if (!mounted) return;
+          ref.invalidate(walletsProvider);
+          ref.invalidate(walletTransfersProvider(fromId));
+          ref.invalidate(walletTransfersProvider(result.toWalletId));
+        },
+      ),
     );
-    if (result == null || !mounted) return;
-    try {
-      final ok = await ref
-          .read(transferApiProvider)
-          .create(
-            fromWalletId: fromId,
-            toWalletId: result.toWalletId,
-            amountKhr: result.amountKhr,
-            date: DateTime.now(),
-            note: result.note,
-          );
-      if (!ok) throw StateError('transfer-failed');
-      ref.invalidate(walletsProvider);
-      ref.invalidate(walletTransfersProvider(fromId));
-      ref.invalidate(walletTransfersProvider(result.toWalletId));
-      if (mounted) _snack(context.l10n.transferDone);
-    } catch (_) {
-      if (mounted) _snack(context.l10n.transferFailed, error: true);
-    }
+    if (saved == true && mounted) _snack(context.l10n.transferDone);
   }
 
   Future<void> _setPrimary(Wallet wallet) async {
@@ -845,22 +848,31 @@ class _TransferTile extends StatelessWidget {
 /// The chosen transfer: destination wallet + amount (+ optional note).
 class _TransferResult {
   const _TransferResult({
+    required this.requestId,
     required this.toWalletId,
     required this.amountKhr,
+    required this.date,
     this.note,
   });
 
+  final String requestId;
   final String toWalletId;
   final int amountKhr;
+  final DateTime date;
   final String? note;
 }
 
 /// Bottom sheet: move money from [from] to one of [others].
 class _TransferSheet extends StatefulWidget {
-  const _TransferSheet({required this.from, required this.others});
+  const _TransferSheet({
+    required this.from,
+    required this.others,
+    required this.onSave,
+  });
 
   final Wallet from;
   final List<Wallet> others;
+  final Future<void> Function(_TransferResult result) onSave;
 
   @override
   State<_TransferSheet> createState() => _TransferSheetState();
@@ -870,6 +882,10 @@ class _TransferSheetState extends State<_TransferSheet> {
   final TextEditingController _amount = TextEditingController();
   final TextEditingController _note = TextEditingController();
   late Wallet _to = widget.others.first;
+  late final String _requestId = UuidGenerator.generate();
+  late final DateTime _date = DateTime.now();
+  bool _saving = false;
+  bool _saveFailed = false;
 
   @override
   void dispose() {
@@ -890,110 +906,141 @@ class _TransferSheetState extends State<_TransferSheet> {
     setState(() => _to = picked);
   }
 
-  void _save() {
-    Navigator.of(context).pop(
-      _TransferResult(
-        toWalletId: _to.id!,
-        amountKhr: _amountKhr,
-        note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-      ),
-    );
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() {
+      _saving = true;
+      _saveFailed = false;
+    });
+    try {
+      await widget.onSave(
+        _TransferResult(
+          requestId: _requestId,
+          toWalletId: _to.id!,
+          amountKhr: _amountKhr,
+          date: _date,
+          note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _saveFailed = true;
+      });
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final keyboard = MediaQuery.of(context).viewInsets.bottom;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.lg,
-          AppSpacing.xxl,
-          AppSpacing.xxl + keyboard,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
+    return PopScope(
+      canPop: !_saving,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            AppSpacing.lg,
+            AppSpacing.xxl,
+            AppSpacing.xxl + keyboard,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceVariant,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: Text(
+                    l10n.transferTitle,
+                    style: AppFont.titleMedium.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                _label(l10n.transferFrom),
+                const SizedBox(height: AppSpacing.sm),
+                _walletRow(widget.from, onTap: null),
+                const SizedBox(height: AppSpacing.lg),
+                _label(l10n.transferTo),
+                const SizedBox(height: AppSpacing.sm),
+                _walletRow(_to, onTap: _saving ? null : _pickTo),
+                const SizedBox(height: AppSpacing.xl),
+                _label(l10n.addTxAmount),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceVariant,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Center(
-                child: Text(
-                  l10n.transferTitle,
-                  style: AppFont.titleMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              _label(l10n.transferFrom),
-              const SizedBox(height: AppSpacing.sm),
-              _walletRow(widget.from, onTap: null),
-              const SizedBox(height: AppSpacing.lg),
-              _label(l10n.transferTo),
-              const SizedBox(height: AppSpacing.sm),
-              _walletRow(_to, onTap: _pickTo),
-              const SizedBox(height: AppSpacing.xl),
-              _label(l10n.addTxAmount),
-              const SizedBox(height: AppSpacing.sm),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      'KHR',
-                      style: AppFont.labelLarge.copyWith(
-                        color: AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: TextField(
-                        controller: _amount,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          GroupedAmountFormatter(decimal: false),
-                        ],
-                        onChanged: (_) => setState(() {}),
-                        style: AppFont.titleMedium.copyWith(
-                          color: AppColors.textPrimary,
+                  child: Row(
+                    children: [
+                      Text(
+                        'KHR',
+                        style: AppFont.labelLarge.copyWith(
+                          color: AppColors.textSecondary,
                           fontWeight: FontWeight.w700,
                         ),
-                        decoration: const InputDecoration(
-                          isDense: true,
-                          filled: false,
-                          border: InputBorder.none,
-                          hintText: '0',
-                          contentPadding: EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: TextField(
+                          controller: _amount,
+                          enabled: !_saving,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            GroupedAmountFormatter(decimal: false),
+                          ],
+                          onChanged: (_) => setState(() {}),
+                          style: AppFont.titleMedium.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            filled: false,
+                            border: InputBorder.none,
+                            hintText: '0',
+                            contentPadding: EdgeInsets.symmetric(vertical: 16),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              PrimaryButton(
-                label: l10n.transferAction,
-                onPressed: _amountKhr > 0 ? _save : null,
-              ),
-            ],
+                const SizedBox(height: AppSpacing.xxl),
+                if (_saveFailed) ...[
+                  Text(
+                    l10n.transferFailed,
+                    style: AppFont.bodySmall.copyWith(color: AppColors.error),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                PrimaryButton(
+                  label: l10n.transferAction,
+                  loading: _saving,
+                  onPressed: _amountKhr > 0 ? _save : null,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:apsara_wallet_mobile/core/utils/reporting_period.dart';
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
 
@@ -85,27 +86,30 @@ class InsightsEngine {
 
   /// Analyse [transactions] into a report.
   ///
-  /// The "current month" is anchored to the most recent transaction rather
-  /// than the wall clock, so the report is meaningful whether the ledger holds
-  /// live data or the seeded sample, and stays deterministic under test.
-  static InsightsReport analyse(List<TransactionRecord> transactions) {
+  /// Uses the current Cambodia calendar month. Supply [now] in tests or when
+  /// generating a report for a specific reporting period.
+  static InsightsReport analyse(
+    List<TransactionRecord> transactions, {
+    DateTime? now,
+  }) {
+    final calendarNow = reportingDate(now ?? DateTime.now());
     if (transactions.isEmpty) {
       return InsightsReport(
         healthScore: 0,
         band: HealthBand.fair,
         savingsRatePercent: 0,
-        periodMonth: DateTime(2000),
+        periodMonth: DateTime.utc(calendarNow.year, calendarNow.month),
         headline: null,
         more: const [],
         hasEnoughData: false,
       );
     }
 
-    final anchor = transactions
-        .map((t) => t.date)
-        .reduce((a, b) => a.isAfter(b) ? a : b);
-    final monthStart = DateTime(anchor.year, anchor.month);
-    final prevMonthStart = DateTime(anchor.year, anchor.month - 1);
+    final monthStart = DateTime.utc(calendarNow.year, calendarNow.month);
+    final prevMonthStart = DateTime.utc(
+      calendarNow.year,
+      calendarNow.month - 1,
+    );
 
     final current = transactions.where((t) => _inMonth(t.date, monthStart));
     final previousExpenses = transactions
@@ -217,8 +221,8 @@ class InsightsEngine {
     // Busiest spending weekday.
     final byWeekday = <int, int>{};
     for (final e in expenses) {
-      byWeekday[e.date.weekday] =
-          (byWeekday[e.date.weekday] ?? 0) + e.amountKhr;
+      byWeekday[reportingDate(e.date).weekday] =
+          (byWeekday[reportingDate(e.date).weekday] ?? 0) + e.amountKhr;
     }
     final busiest = byWeekday.entries.reduce(
       (a, b) => a.value >= b.value ? a : b,
@@ -245,7 +249,8 @@ class InsightsEngine {
   // --- helpers --------------------------------------------------------------
 
   static bool _inMonth(DateTime d, DateTime start) =>
-      d.year == start.year && d.month == start.month;
+      reportingDate(d).year == start.year &&
+      reportingDate(d).month == start.month;
 
   /// Weighted blend of three signals, each mapped to 0..1:
   ///  - savings rate (55%): a 30%+ savings rate earns full marks;

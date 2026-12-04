@@ -10,8 +10,14 @@ import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/features/scan/data/scanned_receipt.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
+import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 import 'package:apsara_wallet_mobile/features/scan/data/receipt_category.dart';
+
+final _receiptAmountFormatters = [
+  const KhmerAmountFormatter(),
+  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+];
 
 /// Editable review of an OCR-scanned receipt. OCR is imperfect, so every
 /// field — merchant, date, category, each line item and the total — can be
@@ -630,9 +636,7 @@ class _TotalField extends StatelessWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-              ],
+              inputFormatters: _receiptAmountFormatters,
               textAlign: TextAlign.right,
               style: AppFont.titleLarge.copyWith(
                 color: AppColors.primary,
@@ -717,9 +721,7 @@ class _BareField extends StatelessWidget {
       keyboardType: numeric
           ? const TextInputType.numberWithOptions(decimal: true)
           : TextInputType.text,
-      inputFormatters: numeric
-          ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
-          : null,
+      inputFormatters: numeric ? _receiptAmountFormatters : null,
       style: AppFont.bodyMedium.copyWith(color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hint,
