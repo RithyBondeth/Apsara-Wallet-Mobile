@@ -31,7 +31,7 @@ class ReceiptReviewSheet extends StatefulWidget {
   });
 
   final ScannedReceipt receipt;
-  final ValueChanged<ScannedReceipt> onSave;
+  final Future<void> Function(ScannedReceipt receipt) onSave;
   final VoidCallback onRetake;
 
   @override
@@ -53,6 +53,7 @@ class _ReceiptReviewSheetState extends State<ReceiptReviewSheet> {
 
   late ReceiptCategory _category;
   late ECurrencyType _currency;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -120,7 +121,9 @@ class _ReceiptReviewSheetState extends State<ReceiptReviewSheet> {
     setState(() => _total.text = _fmt(sum));
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
+    setState(() => _saving = true);
     final r = widget.receipt
       ..merchant = _merchant.text.trim()
       ..dateLabel = _date.text.trim()
@@ -137,7 +140,11 @@ class _ReceiptReviewSheetState extends State<ReceiptReviewSheet> {
             ),
       ];
     FocusScope.of(context).unfocus();
-    widget.onSave(r);
+    try {
+      await widget.onSave(r);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -218,10 +225,14 @@ class _ReceiptReviewSheetState extends State<ReceiptReviewSheet> {
                   label: context.l10n.scanSaveExpense,
                   trailingIcon: LucideIcons.check,
                   onPressed: _save,
+                  loading: _saving,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PressScale(
-                  onTap: widget.onRetake,
+                  enabled: !_saving,
+                  onTap: () {
+                    if (!_saving) widget.onRetake();
+                  },
                   pressedScale: 0.96,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
