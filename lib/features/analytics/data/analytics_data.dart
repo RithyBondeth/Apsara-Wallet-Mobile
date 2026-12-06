@@ -19,7 +19,7 @@ String formatKhr(num value) => _khr.format(value);
 /// The window the Analytics screen aggregates over.
 enum AnalyticsRange { week, month, year }
 
-/// One slice of the expense breakdown donut / category list.
+/// One ranked expense category.
 class ExpenseCategory {
   const ExpenseCategory({
     required this.name,
@@ -66,7 +66,7 @@ class AnalyticsData {
   bool get isEmpty => totalExpenseKhr == 0;
 
   /// Derives the analytics for [range] around [anchor] from the real expense
-  /// ledger — category breakdown (top 4 + "Others"), a per-bucket spend trend
+  /// ledger — ranked category spending, a per-bucket spend trend
   /// (daily for week/month, monthly for year) and sparse axis labels.
   factory AnalyticsData.fromLedger({
     required List<TransactionRecord> ledger,
@@ -115,33 +115,16 @@ class AnalyticsData {
 
     final ranked = amountBySlug.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    const topN = 4;
-    final categories = <ExpenseCategory>[];
-    for (var i = 0; i < ranked.length && i < topN; i++) {
-      final cat = catBySlug[ranked[i].key]!;
-      categories.add(
-        ExpenseCategory(
-          name: cat.labelOf(l10n),
-          amountKhr: ranked[i].value,
-          fraction: total > 0 ? ranked[i].value / total : 0,
-          color: cat.color,
-          icon: cat.icon,
-        ),
+    final categories = ranked.map((entry) {
+      final category = catBySlug[entry.key]!;
+      return ExpenseCategory(
+        name: category.labelOf(l10n),
+        amountKhr: entry.value,
+        fraction: total > 0 ? entry.value / total : 0,
+        color: category.color,
+        icon: category.icon,
       );
-    }
-    if (ranked.length > topN) {
-      final restAmt = ranked.skip(topN).fold<int>(0, (s, e) => s + e.value);
-      final others = categoryById('othersExpense');
-      categories.add(
-        ExpenseCategory(
-          name: others.labelOf(l10n),
-          amountKhr: restAmt,
-          fraction: total > 0 ? restAmt / total : 0,
-          color: others.color,
-          icon: others.icon,
-        ),
-      );
-    }
+    }).toList();
 
     final maxVal = trend.fold<double>(0, (m, v) => v > m ? v : m);
     return AnalyticsData(

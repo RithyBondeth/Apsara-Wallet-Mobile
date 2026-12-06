@@ -44,6 +44,11 @@ class WalletCard extends ConsumerWidget {
     final sub = money.currency == ECurrencyType.usd
         ? '≈ KHR ${formatKhr(khr)}'
         : '≈ \$${formatUsd(usd)}';
+    final (typeIcon, typeColor) = switch (wallet.kind) {
+      WalletKind.bank => (LucideIcons.landmark, const Color(0xFF1D4E89)),
+      WalletKind.cash => (LucideIcons.banknote, AppColors.primary),
+      WalletKind.ewallet => (LucideIcons.smartphone, const Color(0xFF6D3DA8)),
+    };
     final subtitle = wallet.maskedAccount == null
         ? wallet.kind.labelOf(context.l10n)
         : '${wallet.kind.labelOf(context.l10n)} · ${wallet.maskedAccount}';
@@ -72,53 +77,75 @@ class WalletCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Text(
+                    wallet.name,
+                    style: AppFont.titleSmall.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Flexible(
-                        child: Text(
-                          wallet.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppFont.titleSmall.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: typeColor.withValues(alpha: 0.09),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: AppSpacing.xxs,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(typeIcon, size: 13, color: typeColor),
+                              const SizedBox(width: AppSpacing.xs),
+                              Flexible(
+                                child: Text(
+                                  subtitle,
+                                  style: AppFont.bodySmall.copyWith(
+                                    color: typeColor,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      if (wallet.isPrimary) ...[
-                        const SizedBox(width: AppSpacing.sm),
-                        const _PrimaryBadge(),
-                      ],
+                      if (wallet.isPrimary) const _PrimaryBadge(),
                     ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    style: AppFont.bodySmall.copyWith(
-                      color: AppColors.textMuted,
-                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  balanceHidden ? '${money.code} ••••••' : money.format(khr),
-                  style: AppFont.titleSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    balanceHidden ? '${money.code} ••••••' : money.format(khr),
+                    textAlign: TextAlign.end,
+                    style: AppFont.titleSmall.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  balanceHidden ? '≈ ••••' : sub,
-                  style: AppFont.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                  const SizedBox(height: 3),
+                  Text(
+                    balanceHidden ? '≈ ••••' : sub,
+                    textAlign: TextAlign.end,
+                    style: AppFont.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),

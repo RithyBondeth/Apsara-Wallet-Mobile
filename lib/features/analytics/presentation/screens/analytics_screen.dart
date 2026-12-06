@@ -19,7 +19,6 @@ import 'package:apsara_wallet_mobile/shared/widgets/feedback/empty_state.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/offline_banner.dart';
 import 'package:apsara_wallet_mobile/features/analytics/presentation/widgets/category_breakdown_list.dart';
 import 'package:apsara_wallet_mobile/features/analytics/presentation/widgets/daily_trend_card.dart';
-import 'package:apsara_wallet_mobile/features/analytics/presentation/widgets/expense_breakdown_card.dart';
 import 'package:apsara_wallet_mobile/features/analytics/presentation/widgets/period_selector_row.dart';
 import 'package:apsara_wallet_mobile/features/analytics/presentation/widgets/trend_summary_row.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
@@ -258,7 +257,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen>
       case 0:
       default:
         return _cascade([
-          ExpenseBreakdownCard(data: data, progress: _chart.value),
+          CategoryBreakdownList(data: data, progress: _chart.value, limit: 4),
           DailyTrendCard(data: data, progress: _chart.value),
         ]);
     }

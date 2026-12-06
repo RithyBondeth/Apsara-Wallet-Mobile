@@ -675,5 +675,16 @@
   "localRestoreSuccess": "បានស្ដារទិន្នន័យហិរញ្ញវត្ថុលើឧបករណ៍។",
   "localDeleteTitle": "លុបទិន្នន័យលើឧបករណ៍",
   "localDeleteBody": "សកម្មភាពនេះលុបហិរញ្ញវត្ថុ និងលេខកូដ PIN របស់គណនីលើឧបករណ៍នេះជាអចិន្ត្រៃយ៍។ សូមនាំចេញច្បាប់បម្រុងជាមុន បើអ្នកចង់រក្សាទិន្នន័យ។",
-  "localSignOutNotice": "ហិរញ្ញវត្ថុ និងលេខកូដ PIN នៅតែបានរក្សាទុក។ ជ្រើស «ប្រើនៅលើឧបករណ៍នេះ» ដើម្បីបើកម្ដងទៀត។"
+  "localSignOutNotice": "ហិរញ្ញវត្ថុ និងលេខកូដ PIN នៅតែបានរក្សាទុក។ ជ្រើស «ប្រើនៅលើឧបករណ៍នេះ» ដើម្បីបើកម្ដងទៀត។",
+  "addTxMoreDetails": "ព័ត៌មានបន្ថែម",
+  "dashboardNetCashFlow": "លំហូរសាច់ប្រាក់សុទ្ធ៖ {amount}",
+  "budgetLeftAmount": "ថវិកានៅសល់ {amount}",
+  "budgetOverAmount": "លើសថវិកា {amount}",
+  "budgetClosestCategory": "{category} ជិតដល់កម្រិតថវិកាបំផុត",
+  "budgetCategoryAtLimit": "{category} បានដល់កម្រិតថវិកា",
+  "budgetCategoryOverLimit": "{category} លើសកម្រិតថវិកាច្រើនជាងគេតាមភាគរយ",
+  "analyticsTopCategory": "{category} មានចំណែក {percent}% នៃចំណាយ",
+  "profileCloudAccountLabel": "គណនីលើពពក",
+  "savingsHalfway": "សម្រេចបានពាក់កណ្ដាលគោលដៅ",
+  "savingsTargetReached": "សម្រេចគោលដៅហើយ"
 }

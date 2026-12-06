@@ -685,5 +685,68 @@
         "type": "int"
       }
     }
-  }
+  },
+  "addTxMoreDetails": "More details",
+  "dashboardNetCashFlow": "Net cash flow: {amount}",
+  "@dashboardNetCashFlow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeftAmount": "{amount} left in your budget",
+  "@budgetLeftAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOverAmount": "{amount} over your budget",
+  "@budgetOverAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetClosestCategory": "{category} is closest to its limit",
+  "@budgetClosestCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetCategoryAtLimit": "{category} has reached its limit",
+  "@budgetCategoryAtLimit": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetCategoryOverLimit": "{category} is the furthest over its limit",
+  "@budgetCategoryOverLimit": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTopCategory": "{category} accounts for {percent}% of spending",
+  "@analyticsTopCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "profileCloudAccountLabel": "Cloud account",
+  "savingsHalfway": "Halfway milestone reached",
+  "savingsTargetReached": "Goal reached"
 }

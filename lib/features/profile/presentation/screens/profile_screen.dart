@@ -58,9 +58,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     return ProfileData(
       fullName: user?.displayName ?? '',
-      email: user?.isLocal == true
-          ? context.l10n.localAccountLabel
-          : user?.email ?? '',
+      email: user?.isLocal == true ? '' : user?.email ?? '',
       phone: user?.phone ?? '',
       membership: membership,
       memberSince: membership,
@@ -124,6 +122,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     final bottomSafe = MediaQuery.of(context).padding.bottom;
+    final user = ref.watch(authControllerProvider).user;
+    final isLocal = user?.isLocal ?? false;
+    final accountLabel = user == null
+        ? ''
+        : isLocal
+        ? context.l10n.localAccountLabel
+        : context.l10n.profileCloudAccountLabel;
+    final data = _data;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -147,38 +153,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // --- Header with floating stats strip ---------------------
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  FadeSlideIn(
-                    controller: _intro,
-                    start: 0.0,
-                    end: 0.5,
-                    offset: const Offset(0, 14),
-                    child: ProfileHeader(
-                      data: _data,
-                      onBack: () => context.router.maybePop(),
-                      onSettings: _openSettings,
-                    ),
-                  ),
-                  Positioned(
-                    left: AppSpacing.xxl,
-                    right: AppSpacing.xxl,
-                    bottom: -40,
-                    child: FadeSlideIn(
-                      controller: _intro,
-                      start: 0.18,
-                      end: 0.62,
-                      offset: const Offset(0, 24),
-                      scaleFrom: 0.94,
-                      child: ProfileStatsCard(data: _data),
-                    ),
-                  ),
-                ],
+              FadeSlideIn(
+                controller: _intro,
+                start: 0,
+                end: 0.5,
+                child: ProfileHeader(
+                  data: data,
+                  accountLabel: accountLabel,
+                  onBack: () => context.router.maybePop(),
+                  onSettings: _openSettings,
+                ),
               ),
-              const SizedBox(height: 40 + AppSpacing.xl),
-
+              const SizedBox(height: AppSpacing.lg),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
                 child: Column(
@@ -191,20 +177,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       child: SettingsSection(
                         title: context.l10n.profileSectionAccount,
                         children: [
-                          if (ref.watch(authControllerProvider).user?.isLocal ==
-                              true) ...[
+                          if (isLocal) ...[
                             SettingsTile(
                               icon: LucideIcons.hardDrive,
                               title: context.l10n.localBackupTitle,
                               subtitle: context.l10n.localAccountNotice,
                               onTap: () => showLocalBackupSheet(context),
                             ),
+                          ],
+                          SettingsTile(
+                            icon: LucideIcons.shieldCheck,
+                            title: context.l10n.profileSecurityPrivacy,
+                            subtitle: context.l10n.profileSecuritySubtitle,
+                            iconColor: AppColors.income,
+                            onTap: () =>
+                                context.router.push(const SecurityRoute()),
+                          ),
+                          if (isLocal)
                             SettingsTile(
                               icon: LucideIcons.cloud,
                               title: context.l10n.localCloudSignIn,
                               onTap: () => _confirmSignOut(cloud: true),
                             ),
-                          ],
                           SettingsTile(
                             icon: LucideIcons.user,
                             title: context.l10n.profilePersonalInfo,
@@ -216,19 +210,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                             icon: LucideIcons.wallet,
                             title: context.l10n.profileMyWallets,
                             subtitle: context.l10n.profileLinkedAccounts(
-                              _data.walletCount,
+                              data.walletCount,
                             ),
                             iconColor: AppColors.info,
                             onTap: () =>
                                 context.router.push(const WalletsRoute()),
-                          ),
-                          SettingsTile(
-                            icon: LucideIcons.shieldCheck,
-                            title: context.l10n.profileSecurityPrivacy,
-                            subtitle: context.l10n.profileSecuritySubtitle,
-                            iconColor: AppColors.income,
-                            onTap: () =>
-                                context.router.push(const SecurityRoute()),
                           ),
                           SettingsTile(
                             icon: LucideIcons.bell,
@@ -320,6 +306,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         ],
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.xl),
+                    ProfileStatsCard(data: data),
                     const SizedBox(height: AppSpacing.lg),
                     Center(
                       child: Text(

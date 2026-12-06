@@ -56,7 +56,7 @@ class DashboardData {
     required this.monthIncomeKhr,
     required this.monthExpenseKhr,
     required this.budgetKhr,
-    required this.budgetUsedFraction,
+    required this.budgetSpentKhr,
     required this.transactions,
   });
 
@@ -69,8 +69,13 @@ class DashboardData {
   final int monthExpenseKhr;
   final int budgetKhr;
 
-  /// 0..1 share of the budget spent (drives the progress bar).
-  final double budgetUsedFraction;
+  final int budgetSpentKhr;
+
+  bool get hasBudget => budgetKhr > 0;
+  int get budgetRemainingKhr => budgetKhr - budgetSpentKhr;
+  int get netCashFlowKhr => monthIncomeKhr - monthExpenseKhr;
+  double get budgetUsedFraction =>
+      hasBudget ? (budgetSpentKhr / budgetKhr).clamp(0.0, 1.0) : 0;
 
   final List<DashboardTransaction> transactions;
 
@@ -79,12 +84,8 @@ class DashboardData {
   /// figures and recent list are computed from [ledger] (newest-first).
   ///
   /// The current month follows the Cambodia calendar and the supplied clock.
-  /// Tests inject their clock explicitly. The
-  /// budget bar shows this month's spend against [budgetKhr] when a caller
-  /// supplies one, otherwise against this month's **income** (a "don't spend
-  /// more than you earn" target — the dashboard uses this so its figure agrees
-  /// with the Insights savings rate). Day labels in the recent list are
-  /// relativized against [now].
+  /// [budgetKhr] and [budgetSpentKhr] cover the categories with a budget.
+  /// Day labels in the recent list are relative to [now].
   factory DashboardData.fromLedger({
     required List<TransactionRecord> ledger,
     required int balanceKhr,
@@ -93,23 +94,10 @@ class DashboardData {
     required String localeTag,
     required DateTime now,
     int budgetKhr = 0,
+    int budgetSpentKhr = 0,
     String userName = 'Sokunthea',
     int recentCount = 4,
   }) {
-    if (ledger.isEmpty) {
-      return DashboardData(
-        userName: userName,
-        balanceKhr: balanceKhr,
-        balanceUsd: balanceUsd,
-        monthLabel: DateFormat.yMMMM(localeTag).format(reportingDate(now)),
-        monthIncomeKhr: 0,
-        monthExpenseKhr: 0,
-        budgetKhr: budgetKhr,
-        budgetUsedFraction: 0,
-        transactions: const [],
-      );
-    }
-
     final monthStart = reportingDate(now);
     bool inMonth(DateTime d) => reportingMonth(d) == reportingMonth(now);
 
@@ -120,13 +108,6 @@ class DashboardData {
     final expenseKhr = monthTxs
         .where((t) => !t.isIncome)
         .fold<int>(0, (s, t) => s + t.amountKhr);
-
-    // Budget target = the user's set budget, or this month's income when none.
-    // Fraction is spend ÷ target; spending with no target reads as 100%.
-    final target = budgetKhr > 0 ? budgetKhr : incomeKhr;
-    final fraction = target == 0
-        ? (expenseKhr > 0 ? 1.0 : 0.0)
-        : (expenseKhr / target).clamp(0.0, 1.0);
 
     final recent = ledger
         .take(recentCount)
@@ -152,8 +133,8 @@ class DashboardData {
       monthLabel: DateFormat.yMMMM(localeTag).format(monthStart),
       monthIncomeKhr: incomeKhr,
       monthExpenseKhr: expenseKhr,
-      budgetKhr: target,
-      budgetUsedFraction: fraction.toDouble(),
+      budgetKhr: budgetKhr,
+      budgetSpentKhr: budgetSpentKhr,
       transactions: recent,
     );
   }

@@ -297,11 +297,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
           children: [
             const Icon(LucideIcons.circleCheck, color: Colors.white, size: 20),
             const SizedBox(width: AppSpacing.md),
-            Text(
-              l10n.addTxSaved,
-              style: AppFont.bodyMedium.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
+            Expanded(
+              child: Text(
+                l10n.addTxSaved,
+                style: AppFont.bodyMedium.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -316,7 +318,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final bottomSafe = MediaQuery.of(context).padding.bottom;
     final localeTag = Localizations.localeOf(context).toString();
     final dateLabel = DateFormat.yMMMd(localeTag).format(_dateTime);
     final timeLabel = timeOfDayFormat(localeTag).format(_dateTime);
@@ -352,11 +353,11 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                     // non-field area does too (see the GestureDetector below).
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(
+                    padding: const EdgeInsets.fromLTRB(
                       AppSpacing.xxl,
                       AppSpacing.sm,
                       AppSpacing.xxl,
-                      bottomSafe + AppSpacing.xxl,
+                      AppSpacing.lg,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -365,19 +366,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                           controller: _intro,
                           start: 0.06,
                           end: 0.45,
+                          child: _amountCard(),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        FadeSlideIn(
+                          controller: _intro,
+                          start: 0.14,
+                          end: 0.55,
                           child: TxTypeToggle(
                             value: _type,
                             onChanged: (t) => setState(() => _type = t),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.14,
-                          end: 0.55,
-                          child: _amountCard(),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.lg),
                         FadeSlideIn(
                           controller: _intro,
                           start: 0.18,
@@ -393,14 +394,14 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.md),
                         FadeSlideIn(
                           controller: _intro,
                           start: 0.24,
                           end: 0.68,
                           child: _categoryAndWalletRows(l10n, wallets, wallet),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.md),
                         FadeSlideIn(
                           controller: _intro,
                           start: 0.30,
@@ -417,56 +418,85 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.38,
-                          end: 0.85,
-                          child: _section(
-                            l10n.addTxNote,
-                            AppTextField(
-                              label: '',
-                              hint: l10n.addTxNoteHint,
-                              controller: _note,
-                              prefixIcon: LucideIcons.pencilLine,
-                              textInputAction: TextInputAction.done,
-                            ),
+                        const SizedBox(height: AppSpacing.md),
+                        ExpansionTile(
+                          initiallyExpanded:
+                              widget.initialRecord?.note?.trim().isNotEmpty ??
+                              false,
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
                           ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.44,
-                          end: 0.9,
-                          child: _section(
-                            l10n.addTxReceipt,
-                            PickerRow(
-                              leading: const PickerRowIconTile(
-                                icon: LucideIcons.camera,
-                                color: AppColors.textSecondary,
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            0,
+                            AppSpacing.md,
+                            AppSpacing.md,
+                          ),
+                          backgroundColor: AppColors.surface,
+                          collapsedBackgroundColor: AppColors.surface,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                          ),
+                          collapsedShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                          ),
+                          title: Text(
+                            l10n.addTxMoreDetails,
+                            style: AppFont.titleSmall,
+                          ),
+                          children: [
+                            _section(
+                              l10n.addTxNote,
+                              AppTextField(
+                                label: '',
+                                hint: l10n.addTxNoteHint,
+                                controller: _note,
+                                prefixIcon: LucideIcons.pencilLine,
+                                textInputAction: TextInputAction.done,
                               ),
-                              label: l10n.addTxScanOrUpload,
-                              onTap: () =>
-                                  context.router.push(const ScanReceiptRoute()),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxxl),
-                        FadeSlideIn(
-                          controller: _intro,
-                          start: 0.5,
-                          end: 1.0,
-                          offset: const Offset(0, 18),
-                          child: ListenableBuilder(
-                            listenable: _amount,
-                            builder: (context, _) => PrimaryButton(
-                              label: l10n.addTxSave,
-                              loading: _saving,
-                              onPressed: _canSave ? _save : null,
+                            const SizedBox(height: AppSpacing.md),
+                            _section(
+                              l10n.addTxReceipt,
+                              PickerRow(
+                                leading: const PickerRowIconTile(
+                                  icon: LucideIcons.camera,
+                                  color: AppColors.textSecondary,
+                                ),
+                                label: l10n.addTxScanOrUpload,
+                                onTap: () => context.router.push(
+                                  const ScanReceiptRoute(),
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ],
+                    ),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: AppColors.surface,
+                    border: Border(
+                      top: BorderSide(color: AppColors.surfaceVariant),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    minimum: const EdgeInsets.fromLTRB(
+                      AppSpacing.xxl,
+                      AppSpacing.sm,
+                      AppSpacing.xxl,
+                      AppSpacing.sm,
+                    ),
+                    child: ListenableBuilder(
+                      listenable: _amount,
+                      builder: (context, _) => PrimaryButton(
+                        label: l10n.addTxSave,
+                        loading: _saving,
+                        onPressed: _canSave ? _save : null,
+                      ),
                     ),
                   ),
                 ),
@@ -485,13 +515,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
       l10n.addTxAmount,
       Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.lg,
         ),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.surfaceVariant),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.24)),
         ),
         child: Row(
           children: [
@@ -538,7 +568,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                     decimal: _currency == ECurrencyType.usd,
                   ),
                 ],
-                style: AppFont.headingMedium.copyWith(
+                style: AppFont.headingLarge.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
@@ -547,8 +577,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
                   isDense: true,
                   border: InputBorder.none,
                   hintText: '0',
-                  hintStyle: AppFont.headingMedium.copyWith(
-                    color: AppColors.textMuted.withValues(alpha: 0.6),
+                  hintStyle: AppFont.headingLarge.copyWith(
+                    color: AppColors.textMuted,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -590,7 +620,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen>
             onTap: _pickCategory,
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.md),
         _section(
           l10n.addTxWallet,
           PickerRow(

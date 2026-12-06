@@ -20,6 +20,7 @@ import 'package:apsara_wallet_mobile/features/transactions/data/transaction_prov
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/add_tx_pickers.dart'
     show WalletBrandTile, showWalletPicker;
 import 'package:apsara_wallet_mobile/shared/widgets/inputs/amount_input_formatters.dart';
+import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/ledger_day_list.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/transfer_api.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_api.dart'
     show WalletDeleteOutcome;
@@ -334,43 +335,40 @@ class _WalletDetailScreenState extends ConsumerState<WalletDetailScreen>
                               ],
                             ),
                           ),
-                          SliverList.separated(
-                            itemCount: activity.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.md),
-                            itemBuilder: (_, i) {
+                          LedgerDayList(
+                            dates: [for (final row in activity) row.date],
+                            now: now,
+                            itemBuilder: (context, i) {
                               final row = activity[i];
                               final tx = row.tx;
-                              final Widget tile;
                               if (tx != null) {
-                                tile = _ActivityTile(
-                                  record: tx,
-                                  localeTag: localeTag,
-                                  now: now,
+                                return LedgerEntryTile.transaction(
+                                  context,
+                                  tx,
                                   onTap: () => context.router.push(
                                     TransactionDetailRoute(id: tx.id),
                                   ),
                                 );
-                              } else {
-                                final transfer = row.transfer!;
-                                final outgoing =
-                                    transfer.fromWalletId == widget.walletId;
-                                final counterpartyId = outgoing
-                                    ? transfer.toWalletId
-                                    : transfer.fromWalletId;
-                                tile = _TransferTile(
-                                  transfer: transfer,
-                                  now: now,
-                                  outgoing: outgoing,
-                                  counterparty: nameById[counterpartyId] ?? '',
-                                  localeTag: localeTag,
-                                );
                               }
-                              return FadeSlideIn(
-                                controller: _intro,
-                                start: (0.24 + i * 0.06).clamp(0.0, 0.7),
-                                end: (0.64 + i * 0.06).clamp(0.0, 1.0),
-                                child: tile,
+                              final transfer = row.transfer!;
+                              final outgoing =
+                                  transfer.fromWalletId == widget.walletId;
+                              final counterpartyId = outgoing
+                                  ? transfer.toWalletId
+                                  : transfer.fromWalletId;
+                              final counterparty =
+                                  nameById[counterpartyId] ?? '';
+                              return LedgerEntryTile(
+                                title: outgoing
+                                    ? l10n.transferToLabel(counterparty)
+                                    : l10n.transferFromLabel(counterparty),
+                                subtitle: timeOfDayFormat(
+                                  localeTag,
+                                ).format(row.date),
+                                icon: LucideIcons.arrowLeftRight,
+                                tint: AppColors.primary,
+                                amountKhr: transfer.amountKhr,
+                                incoming: !outgoing,
                               );
                             },
                           ),
@@ -642,94 +640,6 @@ class _BalanceHero extends StatelessWidget {
   }
 }
 
-class _ActivityTile extends StatelessWidget {
-  const _ActivityTile({
-    required this.record,
-    required this.localeTag,
-    required this.now,
-    required this.onTap,
-  });
-
-  final TransactionRecord record;
-  final String localeTag;
-  final DateTime now;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = record;
-    final amountColor = t.isIncome ? AppColors.income : AppColors.textPrimary;
-    return PressScale(
-      onTap: onTap,
-      pressedScale: 0.98,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.surfaceVariant),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: t.category.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(t.category.icon, color: t.category.color, size: 20),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFont.titleSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    // Day + time: activity spans many days, so a bare clock
-                    // time made rows from different dates look identical.
-                    '${t.category.labelOf(l10n)} · '
-                    '${transactionGroupLabel(l10n, localeTag, t.date, now)}, '
-                    '${t.timeLabel(localeTag)}',
-                    // Khmer category names run long; two lines keeps the
-                    // date visible instead of ellipsising it away.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppFont.bodySmall.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Consumer(
-              builder: (context, ref, _) => Text(
-                '${t.sign} ${ref.watch(moneyFormatterProvider).format(t.amountKhr)}',
-                style: AppFont.titleSmall.copyWith(
-                  color: amountColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyActivity extends StatelessWidget {
   const _EmptyActivity({required this.label});
 
@@ -762,88 +672,6 @@ class _EmptyActivity extends StatelessWidget {
 
 /// One transfer as an activity row: a paired-arrows tile, "Transfer to/from"
 /// the counterparty, the time, and the signed amount (out spends, in receives).
-class _TransferTile extends StatelessWidget {
-  const _TransferTile({
-    required this.transfer,
-    required this.outgoing,
-    required this.counterparty,
-    required this.localeTag,
-    required this.now,
-  });
-
-  final ApiTransfer transfer;
-  final bool outgoing;
-  final String counterparty;
-  final String localeTag;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final amountColor = outgoing ? AppColors.textPrimary : AppColors.income;
-    final sign = outgoing ? '-' : '+';
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.surfaceVariant),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: const Icon(
-              LucideIcons.arrowLeftRight,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  outgoing
-                      ? l10n.transferToLabel(counterparty)
-                      : l10n.transferFromLabel(counterparty),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppFont.titleSmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${transactionGroupLabel(context.l10n, localeTag, transfer.date, now)}, '
-                  '${timeOfDayFormat(localeTag).format(transfer.date)}',
-                  style: AppFont.bodySmall.copyWith(color: AppColors.textMuted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Consumer(
-            builder: (context, ref, _) => Text(
-              '$sign ${ref.watch(moneyFormatterProvider).format(transfer.amountKhr)}',
-              style: AppFont.titleSmall.copyWith(
-                color: amountColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// The chosen transfer: destination wallet + amount (+ optional note).
 class _TransferResult {

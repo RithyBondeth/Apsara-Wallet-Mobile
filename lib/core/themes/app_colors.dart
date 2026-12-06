@@ -25,13 +25,13 @@ class AppColors {
   // TEXT COLORS
   // ==================================================
   static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF64748B);
-  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textSecondary = Color(0xFF52657C);
+  static const Color textMuted = Color(0xFF5F6F84);
 
   // ==================================================
   // FINANCE SEMANTIC COLORS
   // ==================================================
-  static const Color income = Color(0xFF16A34A);
+  static const Color income = Color(0xFF15803D);
   static const Color expense = Color(0xFFDC2626);
   static const Color warning = Color(0xFFF59E0B);
   static const Color info = Color(0xFF3B82F6);
