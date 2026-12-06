@@ -35,6 +35,14 @@ class _Categories extends CategoryApi {
       'type': 'expense',
       'isSystem': true,
     },
+    {
+      'id': 'school-uuid',
+      'slug': 'school',
+      'name': 'School expenses',
+      'type': 'expense',
+      'isSystem': false,
+      'color': '#134E4A',
+    },
   ];
 }
 
@@ -48,7 +56,8 @@ class _Wallets extends WalletApi {
 }
 
 class _Budget extends BudgetApi {
-  _Budget() : super(ApiClient(Dio()));
+  _Budget({this.categoryId = 'food-uuid'}) : super(ApiClient(Dio()));
+  final String categoryId;
   int spent = 0;
   bool offline = false;
   @override
@@ -57,7 +66,7 @@ class _Budget extends BudgetApi {
     return [
       {
         'id': 'b1',
-        'categoryId': 'food-uuid',
+        'categoryId': categoryId,
         'month': month,
         'limitKhr': 1000,
         'spentKhr': spent,
@@ -224,6 +233,25 @@ void main() {
         .read(transactionsProvider.notifier)
         .add(expense('2026-11-15T12:00:00Z', 50));
     expect((await c.read(budgetDataProvider.future)).spentKhr, 50);
+  });
+
+  test('a custom budget uses the ledger category name and color', () async {
+    final c = ProviderContainer(
+      overrides: [
+        categoryApiProvider.overrideWithValue(_Categories()),
+        budgetApiProvider.overrideWithValue(_Budget(categoryId: 'school-uuid')),
+      ],
+    );
+    addTearDown(c.dispose);
+    final ledgerCategory = (await c.read(
+      userCategoriesProvider.future,
+    )).expense.single;
+    final budgetCategory = (await c.read(
+      budgetDataProvider.future,
+    )).categories.single.category;
+    expect(budgetCategory.labelOf(l10n), 'School expenses');
+    expect(budgetCategory.color, ledgerCategory.color);
+    expect(budgetCategory.id, ledgerCategory.id);
   });
 
   test('offline budget snapshots never cross reporting months', () async {

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_theme.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:apsara_wallet_mobile/features/dashboard/presentation/widgets/month_overview_card.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 
 import 'support/ledger_overrides.dart';
@@ -39,7 +40,7 @@ void main() {
     expect(find.text('Create your first wallet'), findsOneWidget);
     expect(find.text('Create wallet'), findsOneWidget);
     // The month-overview card is not shown until there's a wallet.
-    expect(find.text('This Month Overview'), findsNothing);
+    expect(find.byType(MonthOverviewCard), findsNothing);
   });
 
   testWidgets('wallets present → shows the month overview, not onboarding', (
@@ -63,7 +64,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1600));
 
-    expect(find.text('This Month Overview'), findsOneWidget);
+    expect(find.byType(MonthOverviewCard), findsOneWidget);
     expect(find.text('Create your first wallet'), findsNothing);
   });
 }

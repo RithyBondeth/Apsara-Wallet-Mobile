@@ -42,12 +42,11 @@ class DashboardHeader extends StatelessWidget {
     return KhmerArtworkSurface(
       artwork: KhmerArtwork.angkorSunset,
       borderRadius: KhmerArtworkSurface.headerRadius,
-      // Reserve space for the action cards over the lower edge.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xxl,
         AppSpacing.lg,
         AppSpacing.xxl,
-        AppSpacing.huge + AppSpacing.xxl,
+        AppSpacing.xxl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,11 +142,13 @@ class DashboardHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
-              context.l10n.dashboardTotalBalance,
-              style: AppFont.labelLarge.copyWith(
-                color: _ivory.withValues(alpha: 0.80),
-                letterSpacing: 0.4,
+            Flexible(
+              child: Text(
+                context.l10n.dashboardTotalBalance,
+                style: AppFont.labelLarge.copyWith(
+                  color: _ivory.withValues(alpha: 0.80),
+                  letterSpacing: 0.4,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
@@ -180,24 +181,30 @@ class DashboardHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            _revealSwitcher(
-              hidden: balanceHidden,
-              hiddenChild: Text(
-                '••••••••',
-                key: const ValueKey('khr-hidden'),
-                style: _khrStyle,
-              ),
-              child: ShimmerSweep(
-                key: const ValueKey('khr-shown'),
-                child: Consumer(
-                  builder: (context, ref, _) {
-                    final money = ref.watch(moneyFormatterProvider);
-                    return CountUpText(
-                      value: data.balanceKhr,
-                      formatter: (v) => money.number(v.round()),
-                      style: _khrStyle,
-                    );
-                  },
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: _revealSwitcher(
+                  hidden: balanceHidden,
+                  hiddenChild: Text(
+                    '••••••••',
+                    key: const ValueKey('khr-hidden'),
+                    style: _khrStyle,
+                  ),
+                  child: ShimmerSweep(
+                    key: const ValueKey('khr-shown'),
+                    child: Consumer(
+                      builder: (context, ref, _) {
+                        final money = ref.watch(moneyFormatterProvider);
+                        return CountUpText(
+                          value: data.balanceKhr,
+                          formatter: (v) => money.number(v.round()),
+                          style: _khrStyle,
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
             ),

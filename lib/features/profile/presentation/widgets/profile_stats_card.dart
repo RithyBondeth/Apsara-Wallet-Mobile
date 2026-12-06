@@ -78,6 +78,7 @@ class _Stat extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: AppFont.bodySmall.copyWith(color: AppColors.textSecondary),
         ),
       ],

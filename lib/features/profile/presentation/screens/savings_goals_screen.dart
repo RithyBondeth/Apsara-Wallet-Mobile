@@ -485,6 +485,11 @@ class _GoalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final milestone = goal.fraction >= 1
+        ? l10n.savingsTargetReached
+        : goal.fraction >= 0.5
+        ? l10n.savingsHalfway
+        : null;
     // Tap adds funds; long-press edits the goal.
     return GestureDetector(
       onLongPress: onEdit,
@@ -505,6 +510,7 @@ class _GoalCard extends StatelessWidget {
             ],
           ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
@@ -563,7 +569,7 @@ class _GoalCard extends StatelessWidget {
                   Text(
                     '${(goal.fraction * 100).round()}%',
                     style: AppFont.titleSmall.copyWith(
-                      color: goal.color,
+                      color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -601,6 +607,32 @@ class _GoalCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (milestone != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        KhmerArtwork.lotusRelief.asset,
+                        width: 26,
+                        height: 26,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0.85, 0.5),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        milestone,
+                        style: AppFont.labelMedium.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

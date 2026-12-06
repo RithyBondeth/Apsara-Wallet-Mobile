@@ -37,9 +37,13 @@ void main() {
 
   Future<ProviderContainer> pumpAt(
     WidgetTester tester,
-    PageRouteInfo route,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    PageRouteInfo route, {
+    Size size = const Size(390, 844),
+    Locale locale = const Locale('en'),
+    TextScaler textScaler = TextScaler.noScaling,
+  }) async {
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final container = ProviderContainer(overrides: sampleLedgerOverrides());
     addTearDown(container.dispose);
     final router = AppRouter();
@@ -49,6 +53,11 @@ void main() {
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          locale: locale,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+            child: child!,
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router.config(
@@ -131,5 +140,57 @@ void main() {
     final updated = after.firstWhere((t) => t.id == 'grab-food');
     expect(updated.amountKhr, 25000);
     expect(updated.title, 'Grab Food'); // untouched fields preserved
+  });
+
+  testWidgets('Save stays reachable in Khmer above the keyboard', (
+    tester,
+  ) async {
+    const height = 640.0;
+    const keyboard = 260.0;
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, height);
+    addTearDown(tester.view.reset);
+
+    final container = await pumpAt(
+      tester,
+      AddTransactionRoute(),
+      size: const Size(320, height),
+      locale: const Locale('km'),
+      textScaler: const TextScaler.linear(1.5),
+    );
+    final l10n = AppLocalizations.of(tester.element(amountField));
+
+    await tester.enterText(amountField, '37500');
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+    await tester.pump();
+
+    final save = find.text(l10n.addTxSave);
+    expect(tester.getBottomRight(save).dy, lessThan(height - keyboard));
+    expect(tester.takeException(), isNull);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(
+      container
+          .read(transactionsProvider)
+          .valueOrNull!
+          .any((record) => record.amountKhr == 37500),
+      isTrue,
+    );
+  });
+
+  testWidgets('optional note and receipt open under More details', (
+    tester,
+  ) async {
+    await pumpAt(tester, AddTransactionRoute());
+    final l10n = AppLocalizations.of(tester.element(amountField));
+    final details = find.text(l10n.addTxMoreDetails);
+
+    expect(find.text(l10n.addTxNote), findsNothing);
+    await tester.ensureVisible(details);
+    await tester.pump();
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.addTxNote), findsOneWidget);
+    expect(find.text(l10n.addTxScanOrUpload), findsOneWidget);
   });
 }

@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_theme.dart';
 import 'package:apsara_wallet_mobile/features/budget/presentation/screens/budget_screen.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:apsara_wallet_mobile/features/dashboard/presentation/widgets/month_overview_card.dart';
 import 'package:apsara_wallet_mobile/l10n/generated/app_localizations.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 
@@ -45,8 +46,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
 
     expect(find.text('Budget by Category'), findsOneWidget);
-    // Month progress plus several category rows land on 63%.
-    expect(find.text('63%'), findsWidgets);
+    expect(find.text('KHR 734,300 left in your budget'), findsOneWidget);
+    expect(find.text('Others is closest to its limit'), findsOneWidget);
     expect(find.text('KHR 1,265,700'), findsOneWidget);
 
     await expectLater(
@@ -76,7 +77,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1600));
     expect(find.byType(DashboardScreen), findsOneWidget);
 
-    await tester.tap(find.text('This Month Overview'));
+    await tester.tap(find.byType(MonthOverviewCard));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 1400));

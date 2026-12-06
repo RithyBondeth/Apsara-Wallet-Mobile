@@ -57,9 +57,12 @@ class _PrimaryButtonState extends State<PrimaryButton>
         duration: AppDurations.fast,
         opacity: _enabled ? 1 : 0.5,
         child: Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           width: widget.expanded ? double.infinity : null,
-          padding: EdgeInsets.symmetric(horizontal: widget.expanded ? 24 : 32),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.expanded ? 24 : 32,
+            vertical: 8,
+          ),
           decoration: BoxDecoration(
             color: AppColors.primary,
             borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -74,6 +77,7 @@ class _PrimaryButtonState extends State<PrimaryButton>
                 : null,
           ),
           child: Center(
+            heightFactor: 1,
             child: widget.loading
                 ? const SizedBox(
                     width: 22,
@@ -86,12 +90,15 @@ class _PrimaryButtonState extends State<PrimaryButton>
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        widget.label,
-                        style: AppFont.titleMedium.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          textAlign: TextAlign.center,
+                          style: AppFont.titleMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                       if (widget.trailingIcon != null) ...[
@@ -109,12 +116,16 @@ class _PrimaryButtonState extends State<PrimaryButton>
       ),
     );
 
-    return GestureDetector(
-      onTapDown: _enabled ? (_) => _press.forward() : null,
-      onTapUp: _enabled ? (_) => _press.reverse() : null,
-      onTapCancel: _enabled ? () => _press.reverse() : null,
-      onTap: _enabled ? widget.onPressed : null,
-      child: child,
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      child: GestureDetector(
+        onTapDown: _enabled ? (_) => _press.forward() : null,
+        onTapUp: _enabled ? (_) => _press.reverse() : null,
+        onTapCancel: _enabled ? () => _press.reverse() : null,
+        onTap: _enabled ? widget.onPressed : null,
+        child: child,
+      ),
     );
   }
 }

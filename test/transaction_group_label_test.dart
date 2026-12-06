@@ -29,6 +29,13 @@ void main() {
     expect(label, isNot(l10n.notifYesterday));
   });
 
+  test('future entries use their actual date', () {
+    expect(
+      transactionGroupLabel(l10n, 'en', DateTime(2026, 7, 21), now),
+      'July 21',
+    );
+  });
+
   test('the "now" reference moves the buckets', () {
     // The very same date reads as Today under one clock, older under a later one.
     final date = DateTime(2026, 7, 20, 12);

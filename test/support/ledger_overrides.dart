@@ -289,8 +289,7 @@ List<Override> sampleLedgerOverrides({
         fullName: 'Sokunthea',
         createdAt: DateTime(2024, 1, 1),
       );
-  // Default to an empty budget so the dashboard keeps its income fallback
-  // (goldens unchanged) and nothing hits the network.
+  // Default to an empty budget to exercise the dashboard's net cash flow.
   final b =
       budget ??
       BudgetData(

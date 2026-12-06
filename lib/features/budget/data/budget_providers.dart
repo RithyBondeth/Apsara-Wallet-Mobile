@@ -45,7 +45,11 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
     final month = ref.watch(budgetMonthProvider);
     final api = ref.watch(budgetApiProvider);
     final locale = ref.watch(localeProvider).locale.toString();
-    final index = await ref.watch(categoryIndexProvider.future);
+    final indexFuture = ref.watch(categoryIndexProvider.future);
+    final userCategoriesFuture = ref.watch(userCategoriesProvider.future);
+    final index = await indexFuture;
+    final userCategories = await userCategoriesFuture;
+    final customExpenses = {for (final c in userCategories.expense) c.id: c};
 
     // Live fetch → cache; on failure serve the last good snapshot (stale) if
     // present, else rethrow so the Budget screen can retry.
@@ -57,8 +61,7 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
     } catch (e) {
       final cached = await cache.readList('${StorageKeys.cachedBudget}:$month');
       if (cached == null) {
-        // No snapshot — degrade to an empty budget (dashboard bar falls back
-        // to income, as before); nothing stale to flag.
+        // With no snapshot, degrade to an empty budget.
         markOffline(false);
         raw = const [];
       } else {
@@ -71,15 +74,14 @@ class BudgetNotifier extends AsyncNotifier<BudgetData> {
         .toList();
     _raw = apiBudgets;
 
-    final categories = apiBudgets
-        .map(
-          (b) => CategoryBudget(
-            category: categoryById(index.slugForUuid(b.categoryId) ?? ''),
-            limitKhr: b.limitKhr,
-            spentKhr: b.spentKhr,
-          ),
-        )
-        .toList();
+    final categories = apiBudgets.map((budget) {
+      final slug = index.slugForUuid(budget.categoryId) ?? '';
+      return CategoryBudget(
+        category: customExpenses[slug] ?? categoryById(slug),
+        limitKhr: budget.limitKhr,
+        spentKhr: budget.spentKhr,
+      );
+    }).toList();
 
     return BudgetData(
       monthLabel: DateFormat.yMMMM(locale).format(DateTime.parse('$month-01')),

@@ -9,8 +9,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 
-/// The floating shortcut cards that straddle the header's lower edge:
-/// Add Income · Add Expense · Scan Receipt — the three fastest ways to log.
+/// Shortcuts for adding income, adding an expense, and scanning a receipt.
 class QuickActionsRow extends StatelessWidget {
   const QuickActionsRow({
     super.key,
@@ -35,7 +34,7 @@ class QuickActionsRow extends StatelessWidget {
             onTap: onAddIncome,
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _QuickAction(
             icon: LucideIcons.minus,
@@ -44,7 +43,7 @@ class QuickActionsRow extends StatelessWidget {
             onTap: onAddExpense,
           ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _QuickAction(
             icon: LucideIcons.scanLine,
@@ -76,33 +75,31 @@ class _QuickAction extends StatelessWidget {
     return PressScale(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.sm,
+          horizontal: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x14000000),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
+          border: Border.all(color: AppColors.surfaceVariant),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: color, size: 22),
+              child: Icon(icon, color: color, size: 17),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               label,
+              textAlign: TextAlign.center,
               style: AppFont.labelMedium.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,

@@ -9,22 +9,24 @@ import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/features/analytics/data/analytics_data.dart';
 
-/// The Categories tab: every expense category ranked with an icon tile,
-/// amount, share and a proportional bar. [progress] eases the bars in.
+/// Ranked category spending. [limit] caps the rows in the overview.
 class CategoryBreakdownList extends StatelessWidget {
   const CategoryBreakdownList({
     super.key,
     required this.data,
     required this.progress,
+    this.limit,
   });
 
   final AnalyticsData data;
   final double progress;
+  final int? limit;
 
   @override
   Widget build(BuildContext context) {
-    final sorted = [...data.categories]
-      ..sort((a, b) => b.amountKhr.compareTo(a.amountKhr));
+    final l10n = context.l10n;
+    final top = data.categories.firstOrNull;
+    final visible = data.categories.take(limit ?? data.categories.length);
 
     return Container(
       width: double.infinity,
@@ -43,34 +45,32 @@ class CategoryBreakdownList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.l10n.analyticsSpendingByCategory,
-                  style: AppFont.titleMedium.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              Consumer(
-                builder: (context, ref, _) => Text(
-                  ref
-                      .watch(moneyFormatterProvider)
-                      .format(data.totalExpenseKhr),
-                  style: AppFont.labelLarge.copyWith(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            l10n.analyticsSpendingByCategory,
+            style: AppFont.labelLarge.copyWith(color: AppColors.textSecondary),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          for (var i = 0; i < sorted.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.xl),
-            _CategoryRow(category: sorted[i], progress: progress),
+          const SizedBox(height: AppSpacing.xs),
+          if (top != null) ...[
+            Text(
+              l10n.analyticsTopCategory(top.name, top.percent),
+              style: AppFont.titleMedium.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Consumer(
+            builder: (context, ref, _) => Text(
+              ref.watch(moneyFormatterProvider).format(data.totalExpenseKhr),
+              style: AppFont.titleSmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ),
+          for (final category in visible) ...[
+            const SizedBox(height: AppSpacing.lg),
+            _CategoryRow(category: category, progress: progress),
           ],
         ],
       ),

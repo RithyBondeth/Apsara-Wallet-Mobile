@@ -1960,4 +1960,51 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get localSignOutNotice =>
       'ហិរញ្ញវត្ថុ និងលេខកូដ PIN នៅតែបានរក្សាទុក។ ជ្រើស «ប្រើនៅលើឧបករណ៍នេះ» ដើម្បីបើកម្ដងទៀត។';
+
+  @override
+  String get addTxMoreDetails => 'ព័ត៌មានបន្ថែម';
+
+  @override
+  String dashboardNetCashFlow(String amount) {
+    return 'លំហូរសាច់ប្រាក់សុទ្ធ៖ $amount';
+  }
+
+  @override
+  String budgetLeftAmount(String amount) {
+    return 'ថវិកានៅសល់ $amount';
+  }
+
+  @override
+  String budgetOverAmount(String amount) {
+    return 'លើសថវិកា $amount';
+  }
+
+  @override
+  String budgetClosestCategory(String category) {
+    return '$category ជិតដល់កម្រិតថវិកាបំផុត';
+  }
+
+  @override
+  String budgetCategoryAtLimit(String category) {
+    return '$category បានដល់កម្រិតថវិកា';
+  }
+
+  @override
+  String budgetCategoryOverLimit(String category) {
+    return '$category លើសកម្រិតថវិកាច្រើនជាងគេតាមភាគរយ';
+  }
+
+  @override
+  String analyticsTopCategory(String category, int percent) {
+    return '$category មានចំណែក $percent% នៃចំណាយ';
+  }
+
+  @override
+  String get profileCloudAccountLabel => 'គណនីលើពពក';
+
+  @override
+  String get savingsHalfway => 'សម្រេចបានពាក់កណ្ដាលគោលដៅ';
+
+  @override
+  String get savingsTargetReached => 'សម្រេចគោលដៅហើយ';
 }
