@@ -3643,6 +3643,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your device finances and PIN stay saved. Choose “Use on this device” to open them again.'**
   String get localSignOutNotice;
+
+  /// No description provided for @addTxMoreDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'More details'**
+  String get addTxMoreDetails;
+
+  /// No description provided for @dashboardNetCashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Net cash flow: {amount}'**
+  String dashboardNetCashFlow(String amount);
+
+  /// No description provided for @budgetLeftAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left in your budget'**
+  String budgetLeftAmount(String amount);
+
+  /// No description provided for @budgetOverAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over your budget'**
+  String budgetOverAmount(String amount);
+
+  /// No description provided for @budgetClosestCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} is closest to its limit'**
+  String budgetClosestCategory(String category);
+
+  /// No description provided for @budgetCategoryAtLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} has reached its limit'**
+  String budgetCategoryAtLimit(String category);
+
+  /// No description provided for @budgetCategoryOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} is the furthest over its limit'**
+  String budgetCategoryOverLimit(String category);
+
+  /// No description provided for @analyticsTopCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} accounts for {percent}% of spending'**
+  String analyticsTopCategory(String category, int percent);
+
+  /// No description provided for @profileCloudAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud account'**
+  String get profileCloudAccountLabel;
+
+  /// No description provided for @savingsHalfway.
+  ///
+  /// In en, this message translates to:
+  /// **'Halfway milestone reached'**
+  String get savingsHalfway;
+
+  /// No description provided for @savingsTargetReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get savingsTargetReached;
 }
 
 class _AppLocalizationsDelegate

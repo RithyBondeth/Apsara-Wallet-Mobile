@@ -13,8 +13,7 @@ class CategoryBudget {
   final int limitKhr;
   final int spentKhr;
 
-  double get fraction =>
-      limitKhr == 0 ? 0 : (spentKhr / limitKhr).clamp(0.0, 1.0);
+  double get fraction => limitKhr == 0 ? 0 : spentKhr / limitKhr;
 }
 
 class BudgetData {

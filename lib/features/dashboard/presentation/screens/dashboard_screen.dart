@@ -15,6 +15,7 @@ import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/features/auth/application/auth_controller.dart';
 import 'package:apsara_wallet_mobile/features/notifications/data/notifications_providers.dart';
 import 'package:apsara_wallet_mobile/features/recurring/data/recurring_providers.dart';
+import 'package:apsara_wallet_mobile/features/budget/data/budget_providers.dart';
 import 'package:apsara_wallet_mobile/features/dashboard/data/dashboard_data.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_providers.dart';
 import 'package:apsara_wallet_mobile/features/wallets/data/wallet_providers.dart';
@@ -133,6 +134,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     // Post this month's insight digest once per session (backend dedupes per
     // month). Gated on having a wallet, same as the recurring auto-post.
     if (hasWallet) ref.watch(insightAutoPostProvider);
+    final budget = hasWallet ? ref.watch(budgetDataProvider).valueOrNull : null;
     final data = DashboardData.fromLedger(
       ledger: ledger,
       balanceKhr: total.khr,
@@ -140,10 +142,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
       l10n: context.l10n,
       localeTag: Localizations.localeOf(context).toLanguageTag(),
       now: ref.watch(nowProvider),
-      // Deliberately no budgetKhr: the overview measures spend against this
-      // month's income so it agrees with AI Insights' savings figure. The
-      // per-category budgets (which rarely cover every category) are judged
-      // on the Budget screen, where each has its own bar.
+      budgetKhr: budget?.totalBudgetKhr ?? 0,
+      budgetSpentKhr: budget?.spentKhr ?? 0,
       userName: user?.firstName ?? '',
     );
 
@@ -208,65 +208,49 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // --- Header with floating quick actions -----------------
-                    // The action cards straddle the header's lower edge. The
-                    // 46px overhang is reserved INSIDE the stack (bottom
-                    // padding) so the cards stay hit-testable — Positioned
-                    // children outside a Stack's bounds never receive taps.
-                    Stack(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 46),
-                          child: FadeSlideIn(
-                            controller: _intro,
-                            start: 0.0,
-                            end: 0.5,
-                            offset: const Offset(0, 14),
-                            child: DashboardHeader(
-                              data: data,
-                              balanceHidden: _balanceHidden,
-                              onToggleBalance: () => setState(
-                                () => _balanceHidden = !_balanceHidden,
-                              ),
-                              onTapBell: () => context.router.push(
-                                const NotificationsRoute(),
-                              ),
-                              hasUnread:
-                                  ref.watch(unreadNotificationsProvider) > 0,
-                              onOpenMenu: () =>
-                                  _scaffoldKey.currentState?.openDrawer(),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: AppSpacing.xxl,
-                          right: AppSpacing.xxl,
-                          bottom: 0,
-                          child: FadeSlideIn(
-                            controller: _intro,
-                            start: 0.18,
-                            end: 0.62,
-                            offset: const Offset(0, 24),
-                            scaleFrom: 0.94,
-                            child: QuickActionsRow(
-                              onAddIncome: () => context.router.push(
-                                AddTransactionRoute(
-                                  initialType: ETransactionType.income,
-                                ),
-                              ),
-                              onAddExpense: () => context.router.push(
-                                AddTransactionRoute(
-                                  initialType: ETransactionType.expense,
-                                ),
-                              ),
-                              onScan: () =>
-                                  context.router.push(const ScanReceiptRoute()),
-                            ),
-                          ),
-                        ),
-                      ],
+                    FadeSlideIn(
+                      controller: _intro,
+                      start: 0,
+                      end: 0.5,
+                      child: DashboardHeader(
+                        data: data,
+                        balanceHidden: _balanceHidden,
+                        onToggleBalance: () =>
+                            setState(() => _balanceHidden = !_balanceHidden),
+                        onTapBell: () =>
+                            context.router.push(const NotificationsRoute()),
+                        hasUnread: ref.watch(unreadNotificationsProvider) > 0,
+                        onOpenMenu: () =>
+                            _scaffoldKey.currentState?.openDrawer(),
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.xxl,
+                        AppSpacing.sm,
+                        AppSpacing.xxl,
+                        AppSpacing.lg,
+                      ),
+                      child: FadeSlideIn(
+                        controller: _intro,
+                        start: 0.18,
+                        end: 0.62,
+                        child: QuickActionsRow(
+                          onAddIncome: () => context.router.push(
+                            AddTransactionRoute(
+                              initialType: ETransactionType.income,
+                            ),
+                          ),
+                          onAddExpense: () => context.router.push(
+                            AddTransactionRoute(
+                              initialType: ETransactionType.expense,
+                            ),
+                          ),
+                          onScan: () =>
+                              context.router.push(const ScanReceiptRoute()),
+                        ),
+                      ),
+                    ),
 
                     const OfflineBanner(),
 

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:apsara_wallet_mobile/core/providers/account_session_provider.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_theme.dart';
+import 'package:apsara_wallet_mobile/features/auth/data/auth_models.dart';
 import 'package:apsara_wallet_mobile/features/home_widget/home_widget_display.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:apsara_wallet_mobile/features/profile/presentation/screens/settings_screen.dart';
@@ -17,12 +18,26 @@ import 'package:apsara_wallet_mobile/shared/widgets/brand/khmer_artwork_surface.
 import 'support/golden_artwork.dart';
 import 'support/ledger_overrides.dart';
 
-Widget _wrap(Widget child, {List<Override> overrides = const []}) {
+Widget _wrap(
+  Widget child, {
+  List<Override> overrides = const [],
+  AuthUser? user,
+  Locale locale = const Locale('en'),
+  TextScaler textScaler = TextScaler.noScaling,
+}) {
   return ProviderScope(
-    overrides: [...sampleLedgerOverrides(), ...overrides],
+    overrides: [
+      ...sampleLedgerOverrides(user: user),
+      ...overrides,
+    ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      locale: locale,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+        child: child!,
+      ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: child,
@@ -58,6 +73,34 @@ void main() {
       find.byType(ProfileScreen),
       matchesGoldenFile('goldens/profile_settled.png'),
     );
+  });
+
+  testWidgets('Device profile fits narrow screens with large Khmer text', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _wrap(
+        const ProfileScreen(),
+        user: const AuthUser(
+          id: 'local',
+          email: '',
+          fullName: 'ចាន់ សុគន្ធា',
+          isLocal: true,
+        ),
+        locale: const Locale('km'),
+        textScaler: const TextScaler.linear(1.5),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1400));
+    await precacheGoldenArtwork(tester, KhmerArtwork.lotusRelief);
+    expect(tester.takeException(), isNull);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(ProfileScreen)),
+    );
+    expect(find.text(l10n.localAccountLabel).hitTestable(), findsOneWidget);
+    expect(find.text(l10n.localBackupTitle).hitTestable(), findsOneWidget);
   });
 
   testWidgets('Settings renders settled', (tester) async {

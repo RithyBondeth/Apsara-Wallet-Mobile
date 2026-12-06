@@ -10,7 +10,6 @@ import 'package:apsara_wallet_mobile/core/providers/money_format_provider.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_colors.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_durations.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_font.dart';
-import 'package:apsara_wallet_mobile/core/themes/app_gradients.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_radius.dart';
 import 'package:apsara_wallet_mobile/core/themes/app_spacing.dart';
 import 'package:apsara_wallet_mobile/features/budget/data/budget_data.dart';
@@ -22,7 +21,6 @@ import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/
 import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/picker_row.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/empty_state.dart';
-import 'package:apsara_wallet_mobile/shared/widgets/motion/count_up_text.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/press_scale.dart';
 
@@ -167,6 +165,22 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen>
 
   Widget _body(BuildContext context, BudgetData data, double bottomSafe) {
     final l10n = context.l10n;
+    final ranked = [...data.categories]
+      ..sort((a, b) => b.fraction.compareTo(a.fraction));
+    final mostUsed = ranked
+        .where((category) => category.spentKhr > 0 && category.limitKhr > 0)
+        .firstOrNull;
+    final String? takeaway;
+    if (mostUsed == null) {
+      takeaway = null;
+    } else {
+      final name = mostUsed.category.labelOf(l10n);
+      takeaway = switch (mostUsed.spentKhr.compareTo(mostUsed.limitKhr)) {
+        > 0 => l10n.budgetCategoryOverLimit(name),
+        0 => l10n.budgetCategoryAtLimit(name),
+        _ => l10n.budgetClosestCategory(name),
+      };
+    }
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
@@ -182,7 +196,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen>
             controller: _intro,
             start: 0.08,
             end: 0.5,
-            child: _MonthCard(data: data, fill: _fill),
+            child: _MonthCard(data: data, fill: _fill, takeaway: takeaway),
           ),
           const SizedBox(height: AppSpacing.xxl),
           FadeSlideIn(
@@ -208,7 +222,7 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen>
               onCta: () => _openSheet(),
             )
           else
-            for (final (i, cb) in data.categories.indexed) ...[
+            for (final (i, cb) in ranked.indexed) ...[
               FadeSlideIn(
                 controller: _intro,
                 start: (0.26 + 0.08 * i).clamp(0.0, 0.6),
@@ -299,15 +313,19 @@ class _AppBar extends StatelessWidget {
 
 /// The month summary: big animated percentage, gradient progress bar,
 /// spent vs budget readouts.
-class _MonthCard extends StatelessWidget {
-  const _MonthCard({required this.data, required this.fill});
+class _MonthCard extends ConsumerWidget {
+  const _MonthCard({required this.data, required this.fill, this.takeaway});
 
   final BudgetData data;
   final Animation<double> fill;
+  final String? takeaway;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final left = data.totalBudgetKhr - data.spentKhr;
+    final amount = ref.watch(moneyFormatterProvider).format(left.abs());
+    final hasBudget = data.totalBudgetKhr > 0;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
@@ -331,32 +349,35 @@ class _MonthCard extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.budgetProgress,
-                  style: AppFont.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+          if (hasBudget) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              left < 0
+                  ? l10n.budgetOverAmount(amount)
+                  : l10n.budgetLeftAmount(amount),
+              style: AppFont.headingSmall.copyWith(
+                color: left < 0 ? AppColors.expense : AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
-              CountUpText(
-                value: (data.fraction * 100).roundToDouble(),
-                formatter: (v) => '${v.round()}%',
-                duration: const Duration(milliseconds: 900),
-                style: AppFont.headingMedium.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w800,
+            ),
+            if (takeaway case final takeaway?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                takeaway,
+                style: AppFont.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],
-          ),
+            const SizedBox(height: AppSpacing.md),
+            _BudgetBar(
+              fraction: data.fraction,
+              fill: fill,
+              height: 10,
+              color: left < 0 ? AppColors.expense : AppColors.primary,
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
-          _GradientBar(fraction: data.fraction, fill: fill, height: 12),
-          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(
@@ -366,10 +387,13 @@ class _MonthCard extends StatelessWidget {
                   alignEnd: false,
                 ),
               ),
-              _MoneyReadout(
-                label: l10n.dashboardBudget,
-                amountKhr: data.totalBudgetKhr,
-                alignEnd: true,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _MoneyReadout(
+                  label: l10n.dashboardBudget,
+                  amountKhr: data.totalBudgetKhr,
+                  alignEnd: true,
+                ),
               ),
             ],
           ),
@@ -463,8 +487,6 @@ class _CategoryBudgetRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           c.labelOf(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: AppFont.bodyMedium.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -474,7 +496,9 @@ class _CategoryBudgetRow extends StatelessWidget {
                       Text(
                         '${(budget.fraction * 100).round()}%',
                         style: AppFont.labelMedium.copyWith(
-                          color: AppColors.textSecondary,
+                          color: budget.spentKhr > budget.limitKhr
+                              ? AppColors.expense
+                              : AppColors.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -507,10 +531,11 @@ class _CategoryBudgetRow extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  _GradientBar(
+                  _BudgetBar(
                     fraction: budget.fraction,
                     fill: fill,
                     height: 8,
+                    color: c.color,
                   ),
                 ],
               ),
@@ -522,17 +547,19 @@ class _CategoryBudgetRow extends StatelessWidget {
   }
 }
 
-/// Rounded track whose gradient fill animates in with [fill] × [fraction].
-class _GradientBar extends StatelessWidget {
-  const _GradientBar({
+/// Rounded track whose fill animates to the fraction spent.
+class _BudgetBar extends StatelessWidget {
+  const _BudgetBar({
     required this.fraction,
     required this.fill,
     required this.height,
+    required this.color,
   });
 
   final double fraction;
   final Animation<double> fill;
   final double height;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -553,10 +580,9 @@ class _GradientBar extends StatelessWidget {
                 width:
                     constraints.maxWidth *
                     (fraction * fill.value).clamp(0.0, 1.0),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppGradients.emeraldGlow, AppColors.primary],
-                  ),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
               ),
             ],

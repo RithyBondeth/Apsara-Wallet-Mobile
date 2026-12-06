@@ -1960,4 +1960,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get localSignOutNotice =>
       'Your device finances and PIN stay saved. Choose “Use on this device” to open them again.';
+
+  @override
+  String get addTxMoreDetails => 'More details';
+
+  @override
+  String dashboardNetCashFlow(String amount) {
+    return 'Net cash flow: $amount';
+  }
+
+  @override
+  String budgetLeftAmount(String amount) {
+    return '$amount left in your budget';
+  }
+
+  @override
+  String budgetOverAmount(String amount) {
+    return '$amount over your budget';
+  }
+
+  @override
+  String budgetClosestCategory(String category) {
+    return '$category is closest to its limit';
+  }
+
+  @override
+  String budgetCategoryAtLimit(String category) {
+    return '$category has reached its limit';
+  }
+
+  @override
+  String budgetCategoryOverLimit(String category) {
+    return '$category is the furthest over its limit';
+  }
+
+  @override
+  String analyticsTopCategory(String category, int percent) {
+    return '$category accounts for $percent% of spending';
+  }
+
+  @override
+  String get profileCloudAccountLabel => 'Cloud account';
+
+  @override
+  String get savingsHalfway => 'Halfway milestone reached';
+
+  @override
+  String get savingsTargetReached => 'Goal reached';
 }

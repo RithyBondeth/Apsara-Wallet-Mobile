@@ -51,10 +51,10 @@ String transactionGroupLabel(
   DateTime date,
   DateTime now,
 ) {
-  final d = DateTime(date.year, date.month, date.day);
-  final base = DateTime(now.year, now.month, now.day);
+  final d = DateTime.utc(date.year, date.month, date.day);
+  final base = DateTime.utc(now.year, now.month, now.day);
   final diff = base.difference(d).inDays;
-  if (diff <= 0) return l10n.notifToday;
+  if (diff == 0) return l10n.notifToday;
   if (diff == 1) return l10n.notifYesterday;
   return DateFormat.MMMMd(localeTag).format(date);
 }

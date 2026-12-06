@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:apsara_wallet_mobile/core/enums/transaction_enum.dart';
 import 'package:apsara_wallet_mobile/core/extensions/buildcontext_extension.dart';
-import 'package:apsara_wallet_mobile/core/providers/money_format_provider.dart';
 import 'package:apsara_wallet_mobile/core/providers/now_provider.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/error_retry_state.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/feedback/offline_banner.dart';
@@ -26,6 +25,7 @@ import 'package:apsara_wallet_mobile/features/transactions/data/transaction_cate
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_record.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transaction_providers.dart';
 import 'package:apsara_wallet_mobile/features/transactions/data/transactions_csv.dart';
+import 'package:apsara_wallet_mobile/features/transactions/presentation/widgets/ledger_day_list.dart';
 import 'package:apsara_wallet_mobile/routes/app_routes.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/buttons/primary_button.dart';
 import 'package:apsara_wallet_mobile/shared/widgets/motion/fade_slide_in.dart';
@@ -153,7 +153,6 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final localeTag = Localizations.localeOf(context).toString();
     final bottomSafe = MediaQuery.of(context).padding.bottom;
     final txAsync = ref.watch(transactionsProvider);
     final all = txAsync.valueOrNull ?? const <TransactionRecord>[];
@@ -161,18 +160,6 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
     final showError = txAsync.hasError && all.isEmpty;
     final items = _filtered(all);
     final now = ref.watch(nowProvider);
-
-    final rows = <({int index, String? heading})>[];
-    String? lastGroup;
-    for (var i = 0; i < items.length; i++) {
-      final t = items[i];
-      final group = transactionGroupLabel(l10n, localeTag, t.date, now);
-      if (group != lastGroup) {
-        rows.add((index: i, heading: group));
-        lastGroup = group;
-      }
-      rows.add((index: i, heading: null));
-    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -235,65 +222,36 @@ class _TransactionsListScreenState extends ConsumerState<TransactionsListScreen>
                         title: l10n.txEmptyTitle,
                         body: l10n.txEmptyBody,
                       )
-                    : ListView.builder(
+                    : CustomScrollView(
                         physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(
-                          AppSpacing.xxl,
-                          AppSpacing.sm,
-                          AppSpacing.xxl,
-                          bottomSafe + AppSpacing.xxxl,
-                        ),
-                        itemCount: rows.length,
-                        itemBuilder: (_, i) {
-                          final row = rows[i];
-                          final heading = row.heading;
-                          if (heading != null) {
-                            return _sectionHeader(
-                              heading,
-                              topPad: row.index > 0,
-                            );
-                          }
-                          final t = items[row.index];
-                          final step = (0.1 + row.index * 0.05).clamp(
-                            0.0,
-                            0.55,
-                          );
-                          return FadeSlideIn(
-                            controller: _intro,
-                            start: step,
-                            end: (step + 0.45).clamp(0.0, 1.0),
-                            offset: const Offset(0, 12),
-                            child: _TxTile(
-                              record: t,
-                              localeTag: localeTag,
-                              onTap: () => context.router.push(
-                                TransactionDetailRoute(id: t.id),
-                              ),
+                        slivers: [
+                          SliverPadding(
+                            padding: EdgeInsets.fromLTRB(
+                              AppSpacing.xxl,
+                              AppSpacing.sm,
+                              AppSpacing.xxl,
+                              bottomSafe + AppSpacing.xxxl,
                             ),
-                          );
-                        },
+                            sliver: LedgerDayList(
+                              dates: [for (final item in items) item.date],
+                              now: now,
+                              itemBuilder: (context, i) {
+                                final item = items[i];
+                                return LedgerEntryTile.transaction(
+                                  context,
+                                  item,
+                                  onTap: () => context.router.push(
+                                    TransactionDetailRoute(id: item.id),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionHeader(String label, {required bool topPad}) {
-    return Padding(
-      padding: EdgeInsets.only(
-        top: topPad ? AppSpacing.xl : AppSpacing.sm,
-        bottom: AppSpacing.md,
-        left: AppSpacing.xs,
-      ),
-      child: Text(
-        label,
-        style: AppFont.labelMedium.copyWith(
-          color: AppColors.textMuted,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.4,
         ),
       ),
     );
@@ -495,90 +453,6 @@ class _FilterRow extends StatelessWidget {
 
 /// One transaction row: category icon tile, merchant + category·wallet, and
 /// the signed amount coloured by type.
-class _TxTile extends StatelessWidget {
-  const _TxTile({
-    required this.record,
-    required this.localeTag,
-    required this.onTap,
-  });
-
-  final TransactionRecord record;
-  final String localeTag;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = record;
-    final amountColor = t.isIncome ? AppColors.income : AppColors.textPrimary;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: PressScale(
-        onTap: onTap,
-        pressedScale: 0.98,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.surfaceVariant),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: t.category.color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(t.category.icon, color: t.category.color, size: 21),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      t.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFont.titleSmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${t.category.labelOf(l10n)} · ${t.timeLabel(localeTag)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFont.bodySmall.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Consumer(
-                builder: (context, ref, _) => Text(
-                  '${t.sign} ${ref.watch(moneyFormatterProvider).format(t.amountKhr)}',
-                  style: AppFont.titleSmall.copyWith(
-                    color: amountColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The advanced-filter selection returned by [_FiltersSheet].
 class _TxFilters {
   const _TxFilters({this.category, this.from, this.to});
